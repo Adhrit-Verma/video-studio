@@ -3,7 +3,7 @@
     python doctor.py            core + optional parts, with the fix for each gap
     python doctor.py --strict   exit 1 if anything in the core is missing
 
-Core (every video): Node 18+, npm/npx, ffmpeg + ffprobe on PATH, Python 3.10+ with numpy
+Core (every video): Node 18+, npm/npx, ffmpeg + ffprobe on PATH, Python 3.10+ with numpy, scipy
 and Pillow, and the skill reachable by Claude Code (~/.claude/skills/video-studio).
 Optional: voice/lyric tools (faster-whisper, torch + torchaudio, Python <= 3.12), Blender
 4.2+ for photoreal product shots, an NVIDIA GPU (Blender OptiX, faster Whisper).
@@ -65,7 +65,7 @@ def main():
               "Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg · Linux: sudo apt install ffmpeg")
     py = sys.version_info
     check("core", "Python 3.10+", py >= (3, 10), platform.python_version(), "install Python 3.12 from python.org")
-    for mod, pkg in (("numpy", "numpy"), ("PIL", "Pillow")):
+    for mod, pkg in (("numpy", "numpy"), ("PIL", "Pillow"), ("scipy", "scipy")):
         check("core", f"python: {pkg}", importlib.util.find_spec(mod) is not None,
               "installed" if importlib.util.find_spec(mod) else "missing", f"pip install -r {SKILL / 'requirements.txt'}")
     link = Path.home() / ".claude" / "skills" / "video-studio"
@@ -95,6 +95,9 @@ def main():
     check("blender", "Blender 4.2+", bool(m and (int(m.group(1)), int(m.group(2))) >= (4, 2)), bv or "not found",
           "see INSTALL.md → Blender (Windows: winget install BlenderFoundation.Blender · macOS: brew install --cask blender)",
           core=False)
+    sculta = shutil.which("sculta")
+    check("blender", "Sculta (3D parts CLI)", bool(sculta), sculta or "not found",
+          "optional: npm i -g sculta-3d@0.4.7 --ignore-scripts (references/car-films.md)", core=False)
     smi = run("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader")
     check("gpu", "NVIDIA GPU", bool(smi) and "not" not in smi.lower(), smi or "none (CPU works, slower)",
           "optional: speeds up Blender (OptiX) and Whisper", core=False)

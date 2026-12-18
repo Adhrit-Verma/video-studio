@@ -10,7 +10,7 @@ If the user says "just make it", "you decide", "/brag this", gives only flags, o
 for a quick clip, skip the rounds: answer the planning rubric (discovery.md §5) yourself,
 choose purpose, tone, style, camera, format, length and sound from it, and state the
 choices in one short message before building ("Tone: yc-parody, 'fake Series A launch';
-16:9, 20 s; clean light in the product's colours; generated beat plus soft UI sounds").
+16:9, 20 s; clean light in the product's colours; a library track, shown first, plus soft UI sounds").
 Still show the style frames and the storyboard, which are cheap to change.
 Options may arrive as flags or plain words; treat both the same:
 
@@ -37,6 +37,28 @@ Options may arrive as flags or plain words; treat both the same:
   changelog", a video link), extract the traits (palette, pace, camera, type, music) and
   confirm them back instead of re-asking.
 
+## The audience card (before any idea; 6 lines in `brief/brief.md`)
+Ask, or infer and confirm. A film for everyone is a film for no one.
+1. **Who, exactly:** one person, not a segment. What they already know, what they have seen 50 times this month, what they scroll past.
+2. **Where and how they meet it** (sets the craft, see the table).
+3. **The moment:** what they were doing one second before (scrolling at work, waiting for a train, opening a gift link).
+4. **Feel:** one word at second 2, one word at the end.
+5. **Do:** the one action after (star the repo, install, reply, call her, share it with ___ because ___).
+6. **Cringe list:** what would make *this* viewer roll their eyes (for developers: fake hype, stock smiles, "revolutionary";
+   for a partner: template effects, someone else's words; for car people: wrong engine note, floating wheels).
+
+| Where it plays | The viewer | Frame 0 | Sound | Text | Length |
+|---|---|---|---|---|---|
+| Reels / TikTok / Shorts | thumb on a phone, decides in 1-2 s | motion and the subject already in frame | usually on, but must still work muted | key words ≥ 5 % of frame height, out of the UI zones (`--safe`) | 15-30 s |
+| X / LinkedIn feed | muted autoplay in a timeline | a readable claim or a strange image | off until tapped: burned-in words carry it | captions or cards | 20-45 s |
+| YouTube | chose to watch, sound on, landscape | the promise inside the 5 s skip | on, full mix | normal | any; trailers 60-150 s |
+| Website hero | glances, loop, silent | calm, no hook needed | off | little or none | 6-15 s loop |
+| Pitch / big screen / event | a room, sound on, big | a title is fine | loud, wide, real low end | large, few | 30-120 s |
+| A gift to one person | sound on, watches twice, then shows a friend | their face or a private joke | their song or the sender's voice | the sender's words | 30-90 s |
+The table sets defaults; the card wins when they disagree. Re-read the card at the viewer check.
+A 16:9 film in a vertical feed plays as a 390 x 219 strip, a third of the phone screen (seen on the first viewer-check sheet):
+for feeds, make the 9:16 or 4:5 cut, or every word must survive at that size.
+
 ## Round 1: what and for whom
 1. **Purpose:** social brag / launch clip · launch teaser · feature explainer · social ad ·
    product demo walkthrough · update or changelog · investor or pitch video · tutorial ·
@@ -61,8 +83,9 @@ Options may arrive as flags or plain words; treat both the same:
    direction. It sets copy voice, pacing, transitions, SFX density and the motion preset
    (calm and premium `expo` · crisp `snappy` · playful `bouncy`/`back` · cinematic
    `smooth` · mechanical `linear`).
-8. **Sound:** their own track (they put the file in `public/`) · an original generated beat
-   (genre + tempo) · voiceover (they record, or local TTS) · music + voiceover · silent
+8. **Sound:** a royalty-free library track (you show 2-3 picks, they choose) · their own track (they put
+   the file in `public/`) · an original score written to the film (`compose.py`; offered beside the library picks, the user listens
+   and chooses) · voiceover (they record, or local TTS) · music + voiceover · silent
    with captions. Effects on by default (soft, under the music); say so. For music:
    cut to the beat or loosely?
 9. **Brand assets & text:** logo/wordmark to use, colours to keep, words to avoid,
@@ -84,7 +107,8 @@ For films about or for a person (birthday, anniversary, love, apology, friendshi
 
 ## The creative brief (confirm before building)
 ```
-Purpose / audience: ...
+Purpose / audience card: who · where · moment · feel at 2 s / at the end · the one action · cringe list
+Stakes: attention / ignored vs misunderstood / undo -> Safe: "..." · Bold: "..." · Chosen: ... because ...
 Formats / length: 16:9 + 9:16, ~40 s (N beats at X BPM)
 Focus: 1. ... 2. ... 3. ...   One takeaway: "..."   Flow shown: entry → action → result
 Hook (first 2 s): ...

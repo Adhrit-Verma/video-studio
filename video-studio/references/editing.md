@@ -63,6 +63,18 @@ shot so its moment lands on the beat.
 | Photo | 2-3 s (with a move) | 0.8-1.5 s (with a pop or doodle) | 0.25-0.5 s (photo-dump stutter) |
 | Wide / place | 1.5-2.5 s | 1 s | 0.3-0.6 s |
 
+**Trailers, ads and car films** (built, not shot, but cut the same way):
+- **Change the tempo where the story changes**, not at random. Example: 10 cuts a minute before the turn, 33 after [1].
+- **Information, then an accent.** After each thing the viewer must take in, one short shot or hit with no information: it lets them breathe [2].
+- **Groups of 2-4 shots** that make one tiny story (approach → pass → away), not a shuffle. Cause and effect across the cut: a gear change here, a light over there [3].
+- **Eye trace:** where the eye ends in one shot, the next subject begins. At under 1 s a shot this matters more than anything else.
+- Change the angle by at least 30° *and* the size at each cut, or the cut looks like a mistake. Keep the car's direction of travel until a neutral shot (head-on, top) resets it.
+- **The hold is the luxury.** After a fast run, one 3-5 s shot feels enormous. Use it on the image the film exists for.
+- Take longer to come down than to go up: feeling needs time after the peak [4].
+- Anything on screen that must be read gets a quiet frame. Text always wins over picture, so never ask for both.
+
+[1] Austen Menges jY6hT8-SR3g · [2] Derek Lieu ucwxZGMnSDc, jwB1jO7X9O4 · [3] Film Editing Pro zkEXtwCL684 · [4] Every Frame a Painting 3Q3eITC01Fg · Murch: StudioBinder PKYeClvvlTw · John Tindell WOVroZM6NCo
+
 ## 6. Speed
 - **Slow motion** (50-70%) for tender moments. Phone clips at 30 fps stutter below about 60%;
   keep slowed shots short, or interpolate (`speed_ramp.py --interp`).

@@ -1,5 +1,8 @@
 # Sound: music, effects, voiceover, sync and the finish
 
+**Sound design (every effect, room and hero sound, and the sign-off): `sound-design.md`.** **Trailers, car films, launch films, anything led by sound: read `music-direction.md` first** (spotting, choosing and cutting the track, sound
+design in passes, the go/no-go for the bed). This file is the tools: tempo, sync, mastering, effects.
+
 ## Contents
 1. Options (and rights)
 2. Pipelines
@@ -23,18 +26,21 @@ silence the joke, or when the video will only autoplay muted (then captions carr
 | Option | When | Notes |
 |---|---|---|
 | **User's own track** | they have a song in mind | they put the file in `public/`; never download commercial music; say once that posting a copyrighted track can get the video muted/claimed, and offer the in-app music route for Reels/TikTok (mute the file's audio, add the song in-app from the printed offset) |
-| **Original generated beat** | safe-to-post music in a genre | `gen_beat.py --style phonk\|minimal`, arranged on `video.json`; exact kick times come with it. For other genres, extend the script's instruments or ask the user for a royalty-free track |
-| **Royalty-free library track** | the user has one (licence in hand) | same pipeline as own track |
+| **Original score** (`compose.py`) | offered beside the library picks; strongest when the film has exact hit points, a stop-down or a button a track can't give | written to the spotting (`music-direction.md` §9); 3 seeds, the meter must pass, the user listens and picks |
+| **Original generated beat** | only when the user asks for one (phonk / minimal) | `gen_beat.py --style phonk\|minimal`, arranged on `video.json`; exact kick times come with it. For other genres, extend the script's instruments or ask the user for a royalty-free track |
+| **Royalty-free library track** | the usual choice for reels and films without the user's own song; always offered beside the score | show 2-3 picks (link, length, licence, "Content ID" badge), download only the one they OK, then the same pipeline as own track |
 | **Voiceover** | explainers, demos, pitches | only when asked; time scenes to sentences (bpm 60); music ducked under the voice |
 | **Silent + captions** | feeds that autoplay muted | captions carry the story; still consider a soft bed |
-| **Sound effects** | nearly always, on top of the above | CC0 library in `assets/sfx/` (section 9) |
+| **Sound effects** | nearly always, on top of the above | CC0 library in `assets/sfx/` for UI; `sfx_synth.py` for whooshes, hits, risers, foley and ambience in the film's key (section 9) |
 
 Tempo guide: 70-95 BPM calm/cinematic; 100-125 confident product; 128-150 hype/ads.
 
 ## 2. Pipelines
 ```
 own/library track: analyze_music.py public/song.mp3 --drop <s> --bpm <rough> -> out/sync.json
+original score:    compose.py brief/cue.json --out public/score.wav --stems  -> score.wav, score.mid, score-sync.json (copy to out/sync.json)
 original beat:     gen_beat.py [--style ...]                                 -> public/beat.wav + out/sync.json
+made effects:      sfx_synth.py kit --key <the score's key> --out public/sfx/made -> wavs + manifest.json (align points)
 music, both cases: master_audio.py                -> public/<x>_master.wav + out/props.json + out/cues.md
 effects:           copy the chosen files from <skill>/assets/sfx/ to public/sfx/; place them with <Sfx>
 render with props: npx remotion render src/index.js Film out/film.mp4 --props=out/props.json
@@ -63,6 +69,7 @@ Then set `dropBeat`, `breaks`, `endBeat` and story beats on them. After masterin
 | the grid fit wobbles | full-band onsets; snares/hats flip on/off-beat per section | fit on the kick band (30-120 Hz) only |
 | a long window breaks the fit | a quiet section with off-beat kicks | outlier rejection (drop worst window, refit) |
 | perfect in the WAV, late in the MP4 | AAC encoder priming (~42 ms) | `nudge` (0.026 measured with Remotion 4), check with verify_sync.py |
+| a new mix muxed onto an old render is 26 ms early | ffmpeg's AAC keeps no priming delay; the master was pre-shifted for Remotion | mux with `-af adelay=26:all=1` (sound-design.md §2.7) |
 | "feels unsynced" though cuts measure fine | entrances at fractional beats, floaty easing | entrances on beats/8ths, fast attack, punch on real kicks |
 | text feels rushed on a fast track | a new line on every beat at 110+ BPM (~0.5 s apart) | text on every other beat, or reveal fast and hold the set (techniques.md → Readability) |
 
@@ -164,6 +171,34 @@ transition sound at the transition start.
 - one coherent sonic palette per film (e.g. soft impacts + interface drops), not a grab bag;
 - fewer cues with better timing beat many. An effect inside a scene is cut at the
   scene's end, so give a ringing tail room or place it at the film level.
+
+### Made effects (`sfx_synth.py`)
+The CC0 library is UI clicks and soft impacts. Films need more: things passing the lens, hits, risers, rooms. Make them:
+`sfx_synth.py kit --key D --out public/sfx/made` writes 21 sounds (3 short whooshes, 2 long, hits, soft hits, a riser,
+suck-backs, a braam, switch and relay ticks, room tone, night city, wind) and `manifest.json` with each file's **align point**:
+the closest pass of a whoosh, the attack of a hit, the end of a riser or suck-back. Place by it, not by the file start:
+```jsx
+{/* whoosh-1.wav: align 0.44 s = the moment the card passes the lens (beat 12) */}
+<Sfx at={12 - 0.44 / secondsPerBeat} src="sfx/made/whoosh-1.wav" volume={0.4} />
+```
+Recipes (from trailer sound designers, see `music-direction.md` §5): a whoosh is long, gapless broadband noise whose loudest
+moment is the closest point, pitched up as it comes and down as it goes, panned through the centre; a hit is a low body in the
+key + a short crack + a room tail, the body decaying; a riser is noise opening upward plus a rising fifth that **stops dead**;
+a suck-back is a reversed room swelling into the hit. `engine` is a temp sound for animatics only: real recordings win.
+
+### Mix like an audio artist (any film with made or picked effects)
+1. **One space.** Everything sits in one room: effects that should feel "there" get the same reverb as the score (or the score's
+   `fx` stem room), never a dry sticker on a wet film.
+2. **Perspective follows the picture.** Wide shot: quieter, darker (low-pass 3-5 kHz), more room. Close-up: louder, brighter, drier.
+   Change it on the cut, like the engine perspective in `music-direction.md` §5.
+3. **Each sound gets its slot.** Low end: one owner at a time (score sub *or* hit body *or* engine), the others high-passed at
+   120-200 Hz. Whooshes live at 1-5 kHz; when a whoosh and a vocal or lead clash, dip the music 2-3 dB for its 0.3 s, not the whoosh.
+4. **Levels against a -16 LUFS score:** hits 0.6-0.9 (they may poke 3-6 dB over the bed), whooshes 0.3-0.5, risers 0.3-0.45
+   (the score's own riser counts: one per act change), ticks and foley 0.25-0.4, room tone 0.5-1.0 (it is already -48 dBFS),
+   city or wind beds 0.3-0.6 under picture and up in the gaps.
+5. **Rotate takes.** Anything heard more than twice uses `-1`, `-2`, `-3` in turn; the same file three times sounds like a loop.
+6. **Never digital silence under picture.** Room tone under the stop-down; the silence is mixed, not empty.
+7. **Check on the phone.** `viewer_check.py` plays the mix through a phone-speaker model; anything that lives only under 150 Hz is gone there.
 
 ## 10. Audio-reactive visuals
 Beat sync decides *when* things happen; audio-reactivity lets existing visuals *breathe*

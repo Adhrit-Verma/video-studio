@@ -1,6 +1,6 @@
 ---
 name: video-studio
-description: Make videos in code with Remotion (React) in any style, tone and mood - launch videos and short "brag" clips, teasers, promos and ads, feature explainers, demos, changelogs, pitch videos, brand films, animated infographics, social clips for Reels, TikTok, Shorts, YouTube and LinkedIn, and personal films cut from the user's own photos and clips (birthday, anniversary, love and apology films, couple and friendship edits, memory montages, photo dumps, lyric edits, velocity edits and other trend formats). Analyzes the subject (codebase, repo, live website, docs, or footage plus the story behind it), asks for purpose, focus, style or mood, camera, tone and sound (or decides in quick mode), then builds scenes with measured beat-sync or voiceover timing, CC0 sound effects and a finished mix, and delivers 16:9, 9:16, 1:1 and 4:5 exports with a poster frame and share caption. Use whenever the user wants any video, animation, motion graphic or edit about an app, product, project, website, feature, company, event, idea or person, says "brag about this", "make a launch video" or "make a video for my girlfriend/friend/mom", wants a video synced to a song or voiceover, or wants a video re-cut, restyled, re-timed or made vertical - even if they never mention Remotion.
+description: Make videos in code with Remotion (React) in any style, tone and mood - launch videos and short "brag" clips, teasers, trailers, car films, promos and ads, feature explainers, demos, changelogs, pitch videos, brand films, animated infographics, social clips for Reels, TikTok, Shorts, YouTube and LinkedIn, and personal films cut from the user's own photos and clips (birthday, anniversary, love and apology films, couple and friendship edits, memory montages, photo dumps, lyric edits, velocity edits and other trend formats). Analyzes the subject (codebase, repo, live website, docs, or footage plus the story behind it), asks for purpose, focus, style or mood, camera, tone and sound (or decides in quick mode), then builds scenes with measured beat-sync or voiceover timing, CC0 sound effects and a finished mix, and delivers 16:9, 9:16, 1:1 and 4:5 exports with a poster frame and share caption. Use whenever the user wants any video, animation, motion graphic or edit about an app, product, project, website, feature, company, event, idea or person, says "brag about this", "make a launch video" or "make a video for my girlfriend/friend/mom", wants a video synced to a song or voiceover, or wants a video re-cut, restyled, re-timed or made vertical - even if they never mention Remotion.
 ---
 
 # Video studio
@@ -17,6 +17,12 @@ the recipient's taste and a mood, not a product brand (`references/personal-film
 - **The user chooses style, camera, tone, focus and feel.** Offer concrete options with a
   recommendation; don't default silently to any one aesthetic. If they'd rather not
   choose, decide from the product and say what you chose (quick mode).
+- **Know who it is for.** An audience card (who, where it plays, their moment, what they must feel
+  and do, what they'd cringe at) comes before any idea; where it plays sets frame 0, sound, text size
+  and length. → `references/brief.md`
+- **Bring a safe and a bold direction.** Read the stakes; when being ignored costs most, go bold.
+  Bold breaks one rule of the form for the idea and must fit the mood; in sincere or high-clarity
+  films it is bold honesty, never bold effects. → `references/creative-director.md`
 - **The hook is everything.** The first 2 seconds decide whether anyone keeps watching;
   plan the hook first. After one viewing a stranger knows what it is, who it's for and
   how to get it.
@@ -46,12 +52,30 @@ the recipient's taste and a mood, not a product brand (`references/personal-film
 - **Timing is on a grid.** Entrances start on beats/8ths (or voiceover words), never
   on arbitrary fractions; with music, the grid is *measured*, the biggest moments sit on
   the strongest cues, and sync is verified on the rendered file.
-- **Sound by default.** A music bed plus a few soft, well-timed effects mixed as one
-  piece; silence only when chosen.
+- **Sound by default, mixed like an audio artist.** A music bed plus well-timed effects in one
+  room, low end in mono, checked on a phone speaker; silence only when chosen. The user picks the
+  music: a royalty-free library track (2-3 picks) or an original score written to the film's
+  spotting (`compose.py`, 3 seeds, meter green). Whooshes, hits, risers, foley and rooms can be
+  made in the film's key (`sfx_synth.py`). Old generated beats only when asked for.
+- **Idea first, sound second, picture third.** Trailers, car films and story films get one
+  "because X, Y changes" sentence, then an animatic cut to the real track. It must play as a
+  finished film with the eyes closed. → `references/creative-director.md`, `references/music-direction.md`
+- **No long render before the gate.** Anything over ~30 minutes of rendering needs an animatic
+  with sound that passes `film_report.py --gate` and the scorecard, and the user's yes.
 - **Look before rendering.** Style frames before building, contact sheets before every
   full render; stills cost seconds, renders minutes. Every frame should be postable.
+- **Sound is designed, not decorated.** A spotting session and a sound map first; real recordings for anything real;
+  the hero sound is one continuous performance across the cuts (perspective changes, never restarts); effects follow the
+  action, never a grid; two-and-a-half sounds of a kind at most; one signature sound; the creative director signs off the
+  sound (`references/sound-design.md`, `sound_plan.py check|mix`). A mix of chopped, looping effects was rejected outright.
+- **Watch it as the viewer before calling it done.** Phone size, muted and with sound, as the
+  person on the audience card: `viewer_check.py` + its scorecard. Every "I'd swipe" and every
+  cringe gets fixed or answered, then check again.
 - **Honest and private.** Only real features and true numbers; never the user's real
   data or any secret on screen; the user's own music rights.
+
+**For trailers, car, story, mood or character films, work as the creative director** in `references/creative-director.md`:
+idea → treatment → beats → the one image → sound-first animatic → **the gate** → stills → render.
 
 ## Workflow
 
@@ -78,7 +102,7 @@ questions each, recommended option first):
 - **Round 1:** purpose · focus (the flow and discovered features) + the one takeaway ·
   formats · length.
 - **Round 2:** style direction · camera language · tone (sets copy voice, pacing,
-  transitions, motion preset, SFX density) · sound (own track / generated beat /
+  transitions, motion preset, SFX density) · sound (library track / original score / own track /
   voiceover / silent; effects on) · end-card text and CTA.
 **Quick mode:** when the user says "just make it", "/brag", gives only flags
 (`--tone --format --duration --no-music --no-sfx --voice --title`), infer everything from
@@ -109,8 +133,12 @@ theme, render them with `contact_sheet.py`, and show them. Adjust the theme unti
 user likes the look. Cheap now, expensive later.
 
 ### 5. Sound and timing
+- Trailers, car and launch films: spot the film and choose the track first (`references/music-direction.md`).
 - Music: own/library track → `analyze_music.py` (after looking at the track's
-  structure); original → `gen_beat.py`. Track shorter than the story, or its calm and
+  structure). Original score → `compose.py brief/cue.json --stems` written from the spotting (level line,
+  stop-downs, hit points, button), 3 seeds, every meter line PASS, the user listens and picks; its
+  `score-sync.json` is the sync file (it also lists every note, so picture can land on notes).
+  Phonk/minimal beats, only on request → `gen_beat.py`. Track shorter than the story, or its calm and
   full parts in the wrong places? → `arrange_music.py` re-orders whole sections on the
   measured grid (video.json `arrangement`), but **never on the user's own song** unless
   they ask: a user rejected a re-arranged favourite ("don't do cuts on the songs, just
@@ -122,8 +150,11 @@ user likes the look. Cheap now, expensive later.
   visuals, and `out/cues.md` (the strongest beats).
 - Voice-led films: `mix_voice.py` lays the voice lines over the uncut song, ducks the
   music under each one, adds a reverb tail after the last note and masters to -14 LUFS.
-- Effects: choose from `<skill>/assets/sfx/` with `sfx-analysis.md` (low high-frequency
-  risk for anything repeated), copy only those into `public/sfx/`, density by tone.
+- Sound design: spot it, write `brief/sound-map.md` and `brief/sound.json` (every sound with its cause), gather real
+  sources first, `sound_plan.py check` (no FAIL), `sound_plan.py mix`, then the director's sound review. → `references/sound-design.md`
+- Effects: UI sounds from `<skill>/assets/sfx/` with `sfx-analysis.md` (low high-frequency
+  risk for anything repeated); whooshes, hits, risers, suck-backs, foley, room tone and beds from
+  `sfx_synth.py kit --key <key>`, placed by each file's align point; density by tone; mixed in one room.
 - Voiceover (only when asked): write for the ear, generate it first, fit scenes to it,
   duck the music.
 → `references/sound.md` (every sync failure mode and its fix, SFX mixing, cues)
@@ -139,6 +170,9 @@ falls where it does (on the action, the look, the completed smile, the beat). Sh
 lengths vary with the emotion; the money moments get the strongest musical cues and the
 longest holds.
 → `references/techniques.md`, `references/editing.md`
+**Before a Blender film or any long render:** cut an animatic with the real track, then
+`python <skill>/scripts/film_report.py animatic.mp4 --gate` (`--clay` for grey boxes) and the
+scorecard in `creative-director.md`. A fail goes back to this step, not to the render queue.
 
 ### 7. Build
 Scenes in `src/Video.jsx` using `src/kit.jsx` (all visuals read `theme.js`). Reuse the
@@ -151,7 +185,9 @@ per format as you go.
 
 ### 8. Review stills and self-check
 `python <skill>/scripts/contact_sheet.py --comp Film --beats <one per scene, just after entrances, plus a few mid-transition>`
-(and `--comp FilmTall --safe reels|tiktok|shorts` for tall). Check: cropped or
+(and `--comp FilmTall --safe reels|tiktok|shorts` for tall). **Look at them at phone size (390 px wide) first**: on the
+first test clip the full-size stills looked fine, while at phone size the core idea (notes lighting as they sound) was thin
+lines nobody would read. Check: cropped or
 overlapping elements, contrast (AA), text in unsafe zones, two scenes that look alike,
 muddy crossfades, anything off-brief. Then the checklist:
 - the hook works in 2 s; the real product (ideally in use) is on screen;
@@ -180,6 +216,11 @@ Targets: net render offset within ±20 ms and no tempo drift (the script says IN
 prints the fix); -14 LUFS, ≤ -1 dBTP (`finish.py` re-normalizes the final mix if the
 effects pushed it off); the poster is a settled, postable frame, baked in as frame 0.
 Don't overwrite a render the user already has: version the names (`film-v2.mp4`).
+**Then the viewer check:** `python <skill>/scripts/viewer_check.py out/film.mp4 --where reels|x|youtube|site|gift`.
+Look at `phone-sheet.jpg` (the film at real phone size inside the app's UI) and fill the scorecard in
+`viewer-check.md` *as the person on the audience card*: where they'd swipe, what they'd cringe at,
+whether they'd send it. Go at 12/16, no zero, nothing to swipe at before 3 s; otherwise fix and re-run.
+Offer `phone-preview.mp4` for the user's own phone: their thumb is the real test.
 
 ### 10. Deliver and iterate
 Write `out/share-copy.txt` (1-3 sentences in the tone, postable as-is; variants go in
@@ -194,6 +235,14 @@ record why in `brief/brief.md` so it isn't repeated.
 ## Optional: photoreal product shots
 Blender, headless, for devices/objects (not UI, rarely type). Needs the user's OK to
 install. → `references/blender.md`, `scripts/blender_product_shot.py`
+
+## Optional: realistic 3D worlds and car films
+A car trailer, or any film set in a believable 3D place. Claude writes the code, cameras and rig;
+**hero models, buildings, light and ground come from real assets**, never modelled from scratch.
+Find the idea → study target clips shot by shot → pick and vet assets → block in clay **over the real track** →
+pass the gate → build in stages, each compared with the target frame → time real frames → render → finish the sound.
+`scripts/blender_drive.py` has the car rig, cameras, GPU render settings and an asset inspector;
+the Sculta CLI makes quick hard-surface filler. → `references/car-films.md`
 
 ## Practical traps
 - Shell heredocs mangle code with quotes, `$` and backslashes: write files with the
@@ -225,7 +274,13 @@ install. → `references/blender.md`, `scripts/blender_product_shot.py`
 - `scripts/`: `discover.py`, `analyze_music.py`, `edit_song.py`, `arrange_music.py`, `gen_beat.py`, `master_audio.py`,
   `mix_voice.py`, `verify_sync.py`, `contact_sheet.py`, `finish.py`, `clip_moments.py` (footage
   shortlist, duplicate photos, contact sheets), `speed_ramp.py` (velocity / slow motion),
-  `blender_product_shot.py`, `doctor.py` (what this machine has / lacks).
+  `blender_product_shot.py`, `blender_drive.py` (driving car rig, mounted / tracking cameras, Cycles
+  setup, `--inspect` for downloaded models), `film_report.py` (measures cuts, light and loudness of any film;
+  `--gate` is the go/no-go before a long render), `compose.py` (original score cues written to the spotting,
+  with MIDI, stems and a meter), `sfx_synth.py` (made effects in the film's key, with align points),
+  `sound_plan.py` (the film's sound plan: checks causes, loops, grids, continuity, density; mixes by role with perspective),
+  `viewer_check.py` (the end-viewer check: phone-size sheet, phone-speaker audio, hook, frames, ending),
+  `doctor.py` (what this machine has / lacks).
   Voice and lyrics (Python 3.10-3.12 + `requirements-voice.txt`): `transcribe.py`
   (faster-whisper word timestamps), `align.py` (forced-align known lyrics to a vocal, far
   tighter than Whisper on singing), `onsets.py` (vocal syllable starts), `specview.py`
@@ -236,5 +291,9 @@ install. → `references/blender.md`, `scripts/blender_product_shot.py`
 - `references/`: `discovery.md`, `brief.md`, `styles.md`, `camera.md`, `tones.md`,
   `moods.md` (cute, romantic, sincere, nostalgic, hype… as concrete levers), `editing.md`
   (cutting real footage), `personal-films.md` (gifts, love, apologies), `trends.md`
-  (social formats and how to check what's current), `techniques.md`, `sound.md`, `css-3d.md`,
-  `formats.md`, `blender.md`, `assets-and-honesty.md`.
+  (social formats and how to check what's current), `techniques.md`, `sound.md` (tools: tempo, sync, mastering),
+  `music-direction.md` (spotting, choosing, cutting and composing music), `sound-design.md` (how a sound team works,
+  the rules per pass, the director's sound sign-off), `css-3d.md`,
+  `formats.md`, `blender.md`, `car-films.md` (realistic 3D worlds, car trailers, Sculta),
+  `creative-director.md` (a detailed director persona: finding the idea, treatment, character performance, the gate),
+  `assets-and-honesty.md`.

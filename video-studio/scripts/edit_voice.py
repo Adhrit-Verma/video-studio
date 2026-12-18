@@ -19,7 +19,12 @@ pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-ac", "1", "-ar", str
                      capture_output=True, check=True).stdout
 x = np.frombuffer(pcm, np.float32).copy()
 
-log = subprocess.run(["ffmpeg", "-hide_banner", "-i", src, "-af", "silencedetect=n=-50dB:d=0.4", "-f", "null", "-"],
+# Silence = 14 dB over this recording's own room tone (10th-percentile 50 ms RMS; silencedetect compares sample
+# peaks, which sit ~10 dB over RMS), so a phone that gates pauses and a noisy room both cut right. -60..-30 dBFS.
+hop = SR // 20
+lv = 20 * np.log10(np.sqrt((x[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1)) + 1e-9)
+thr = float(np.clip(np.percentile(lv, 10) + 14, -60, -30)) if len(lv) else -50.0
+log = subprocess.run(["ffmpeg", "-hide_banner", "-i", src, "-af", f"silencedetect=n={thr:.1f}dB:d=0.4", "-f", "null", "-"],
                      capture_output=True, text=True).stderr
 starts = [float(l.split("silence_start: ")[1]) for l in log.splitlines() if "silence_start" in l]
 ends = [float(l.split("silence_end: ")[1].split()[0]) for l in log.splitlines() if "silence_end" in l]

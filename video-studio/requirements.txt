@@ -1,3 +1,4 @@
 # Core: every video. Python 3.10+.
 numpy>=1.24
 Pillow>=10
+scipy>=1.10      # compose.py (original scores) and sfx_synth.py (made sound effects)

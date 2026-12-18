@@ -163,7 +163,8 @@ No templates to fill in. Talk to Claude Code from inside any project:
     <td width="33%" valign="top">
       <h3>🎵 It hears the song</h3>
       Kicks, tempo and drops are <b>measured</b>, even syncopated 3‑3‑2 phonk. Your song
-      plays uncut, or gets a smooth 1–2 join edit when you ask.
+      plays uncut (level rides and one-beat stop-downs, never cuts), or it writes an original
+      score to the film's exact moments. Every effect has a cause on screen.
     </td>
     <td width="33%" valign="top">
       <h3>🎥 It moves like a camera</h3>
@@ -205,6 +206,10 @@ Every render is checked against numbers, not vibes:
 | **Readability** | ≥ 0.3 s per word, once settled | `[readability]` warnings in the render log |
 | **Layout** | nothing off the frame, no orphaned last word | `[layout]` warnings from the kit, shown on every contact sheet |
 | **Song edits** | joins ≥ 0.93 similarity, on bar lines | `edit_song.py --join` scores each join before it is used |
+| **Sound design** | every sound has a cause; no restart loops, no grids, the hero never stops at a cut | `sound_plan.py check`, then the creative director's sound sign-off (13/16) |
+| **Film gate** | varied shot lengths, quiet open, late peak, a stop-down, light that changes | `film_report.py --gate` before any long render |
+| **The viewer** | works muted and on a phone speaker, no swipe in 3 s, no cringe | `viewer_check.py`: phone-size sheet in the app's UI + a scorecard (12/16) |
+| **Original music** | follows the level line, hits within ±12 ms, survives a phone | `compose.py`'s meter (two library tracks measured as the bar) |
 | **Honesty** | real features, invented demo data | built into the workflow, never the user's real data |
 
 ---
@@ -229,7 +234,7 @@ github.com/Adhrit-Verma/video-studio"*; **[INSTALL.md](INSTALL.md)** walks it th
 
 | Part | Needs |
 |---|---|
-| Core | Node 18+ · ffmpeg · Python 3.10+ with numpy, Pillow |
+| Core | Node 18+ · ffmpeg · Python 3.10+ with numpy, Pillow, scipy |
 | Voice / lyrics *(optional)* | Python 3.10–3.12 · faster-whisper · torch + torchaudio |
 | Product shots *(optional)* | Blender 4.2+ |
 
@@ -251,11 +256,15 @@ Check any machine with `python video-studio/scripts/doctor.py`.
 video-studio/                 the skill
 ├── SKILL.md                  the workflow Claude follows (discover → brief → … → deliver)
 ├── references/               styles, camera, tones, moods, editing footage, personal films, trends,
-│                             techniques, sound, formats, honesty
+│                             techniques, sound, sound design, music direction, the creative
+│                             director (ideas, safe vs bold, the gate), car films, formats, honesty
 ├── scripts/
 │   ├── discover.py           read a repo or site into a product brief
 │   ├── analyze_music.py      measure tempo + phase from the kicks (any pattern)
 │   ├── edit_song.py          map a song, score joins, build a smooth edit
+│   ├── compose.py            an original score cue written to the film's spotting (+ MIDI, stems, meter)
+│   ├── sfx_synth.py          made effects in the film's key: hits, risers, chimes, rooms (align points)
+│   ├── sound_plan.py         the film's sound plan: checks every sound's cause, loops, grids; mixes by role
 │   ├── gen_beat.py           an original beat when there's no song
 │   ├── master_audio.py       master, energy/bass envelopes, strongest cues
 │   ├── contact_sheet.py      stills → a labelled sheet + layout warnings
@@ -263,9 +272,13 @@ video-studio/                 the skill
 │   ├── speed_ramp.py         velocity edits and smooth slow motion as new clips
 │   ├── verify_sync.py        measure sync on the rendered file
 │   ├── finish.py             final loudness, poster, poster as frame 0
+│   ├── film_report.py        measure any film (cuts, light, sound shape); --gate before long renders
+│   ├── viewer_check.py       the end-viewer check: phone size, muted, phone speaker, scorecard
 │   ├── transcribe.py, align.py, onsets.py, specview.py      voice + lyric timing
 │   ├── master_voice.py, edit_voice.py, *_captions.py        voice notes → captions
 │   ├── blender_product_shot.py   photoreal device shots (headless Blender)
+│   ├── blender_drive.py, blender_kit.py   car films: driving rig, cameras, render setup, asset checks
+│   ├── cut_video.py          cut a talking-head video with its voice edit (timemap)
 │   └── doctor.py             what this machine has and lacks
 ├── requirements.txt          core Python packages (+ requirements-voice.txt)
 └── assets/

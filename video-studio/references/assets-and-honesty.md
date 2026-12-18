@@ -42,7 +42,8 @@
 
 ## Rights
 - Music: the user supplies tracks they have rights to; never download commercial
-  music; `gen_beat.py` makes original music.
+  music; `compose.py` (scores) and `gen_beat.py` (beats) make original music, and `sfx_synth.py`
+  makes original effects: all generated here, safe to post, nothing to claim.
 - Sound effects: the bundled library is CC0 (Kenney; keyboard by unicae_games).
 - Images found in a product repo may be stock with their own licence: ask before using
   them in something the user will post.

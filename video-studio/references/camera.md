@@ -46,26 +46,6 @@ Learned on the Jimmy trailer (2026-10-05), from a user who rejected two versions
 - **Keep the layout inside the frame.** A tilted 3D grid with a moving camera pushed tiles
   out of frame; for a dense "everything else" grid use a flat, centred layout with a tiny
   smooth scale drift and let the tiles do the motion.
-
-## The camera is the viewer: keep it smooth, let the music move the elements
-Learned on the Jimmy trailer (2026-10-05), from a user who rejected two versions:
-- **Camera = smooth, always.** Pans, tilts, pushes, orbits and tracking are ONE continuous
-  eased move per scene (`rise(b, 0, sceneLen, EASES.smooth)`), like a real dolly. The viewer
-  rides the camera; anything jerky there feels like the viewer is being shaken.
-- **Never tie the camera to the beat.** Two things were rejected as "useless shake":
-  1. `Film` punch (scale bump) on every kick across whole sections;
-  2. a stepped camera that jumps forward a notch on each kick ("hold, glide, hold").
-  Also no `useHit()` pulses on big elements (wordmark, tiles): same jitter.
-- **The beat drives the ELEMENTS and the TRANSITIONS only.** Entrances (words, cards,
-  panels, badges, chart rows, tiles) snap to the nearest *measured* kick (`useSnap`) with a
-  hard attack (snappy ease, ~0.4-0.55 beat). Cuts accelerate into the hit (ease-in zoom+blur
-  over the last ~0.4 beat) and the next scene decelerates out of it (expo, ~0.45 beat). In
-  quiet passages with no kicks, entrances keep the soft ease and cuts become dissolves.
-- **Measure the hits on the final audio**, not a fixed grid: songs like slowed phonk put
-  kicks on 3-3-2 eighths, so "every half beat" visibly misses. Weight them by strength.
-- **Keep the layout inside the frame.** A tilted 3D grid with a moving camera pushed tiles
-  out of frame; for a dense "everything else" grid use a flat, centred layout with a tiny
-  smooth scale drift and let the tiles do the motion.
 - One camera move per scene. Content motion and camera motion should not fight.
 - Faster styles: shorter moves (0.5-1 beat) and more cuts. Calm styles: 4-8 beat moves.
 - 3D camera moves need depth to read: put layers at different z (40-200 px apart).
