@@ -1,7 +1,7 @@
 // README art for the repo, rendered as stills with the skill's own kit:
 //   npx remotion still src/banner.jsx Banner ../../docs/banner.png
 import { AbsoluteFill, Composition, registerRoot } from "remotion";
-import { Check, Clapperboard, Gauge, Images, Music2, ScanEye, Sparkles } from "lucide-react";
+import { AudioLines, Check, Clapperboard, Compass, Gauge, Images, Music2, Rocket, ScanEye, Smartphone, Sparkles } from "lucide-react";
 import { theme } from "./theme.js";
 
 const F = theme.font;
@@ -41,10 +41,10 @@ const Banner = () => (
         Video <span style={grad}>Studio</span>
       </div>
       <div style={{ fontSize: 46, fontWeight: 500, letterSpacing: "-0.025em", color: "#e5e5ea", marginTop: 34, lineHeight: 1.22 }}>
-        Launch films, made in code.<br /><span style={{ color: "#86868b" }}>From your repo to a finished, beat‑synced cut.</span>
+        Films, made in code.<br /><span style={{ color: "#86868b" }}>Directed, scored, sound‑designed, and watched like a viewer.</span>
       </div>
       <div style={{ display: "flex", gap: 14, marginTop: 46, flexWrap: "wrap" }}>
-        {chip("#7dd3fc", "Remotion · React")}{chip("#a78bfa", "Beat-synced to your song")}{chip("#34d399", "16:9 · 9:16 · 1:1 · 4:5")}
+        {chip("#7dd3fc", "Remotion · React")}{chip("#a78bfa", "Your song or an original score")}{chip("#f0abfc", "Sound designed, not looped")}
       </div>
     </div>
     {/* right: the studio, as floating UI */}
@@ -53,13 +53,13 @@ const Banner = () => (
         <div style={{ ...panel, padding: "26px 30px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 21, color: "#a3a3a3", letterSpacing: "0.08em" }}>
             <Music2 size={22} color="#34d399" /> RAYA (SLOWED) · 97.998 BPM
-            <span style={{ marginLeft: "auto", color: "#6ee7b7" }}>IN SYNC · +17 ms</span>
+            <span style={{ marginLeft: "auto", color: "#6ee7b7" }}>IN SYNC · −1 ms</span>
           </div>
           <div style={{ marginTop: 18 }}><Wave w={700} /></div>
           <div style={{ display: "flex", gap: 6, marginTop: 16 }}>
-            {["Hook", "Tease", "Reveal", "Ask", "Proof", "Screen", "Timeline", "End"].map((s, i) => (
+            {["Open", "Ask", "Private", "Storage", "Agent", "Numbers", "Anywhere", "Finale"].map((s, i) => (
               <span key={s} style={{ flex: 1, textAlign: "center", fontSize: 17, padding: "8px 0", borderRadius: 8,
-                background: i === 2 ? "rgba(52,211,153,0.18)" : "rgba(255,255,255,0.06)", color: i === 2 ? "#a7f3d0" : "#a3a3a3" }}>{s}</span>
+                background: i === 7 ? "rgba(52,211,153,0.18)" : "rgba(255,255,255,0.06)", color: i === 7 ? "#a7f3d0" : "#a3a3a3" }}>{s}</span>
             ))}
           </div>
         </div>
@@ -69,13 +69,13 @@ const Banner = () => (
             <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                 <span style={{ width: 18, height: 18, borderRadius: 99, background: "#34d399", boxShadow: "0 0 26px #34d399" }} />
-                <span style={{ fontFamily: F, fontSize: 54, fontWeight: 600, letterSpacing: "-0.04em", color: "#f5f5f7", whiteSpace: "nowrap" }}>Coming soon.</span>
+                <span style={{ fontFamily: F, fontSize: 54, fontWeight: 600, letterSpacing: "-0.04em", color: "#f5f5f7", whiteSpace: "nowrap" }}>Launched.</span>
               </div>
             </div>
-            <div style={{ position: "absolute", left: 16, bottom: 12, fontSize: 16, color: "#737373" }}>frame 1735 · 1920×1080</div>
+            <div style={{ position: "absolute", left: 16, bottom: 12, fontSize: 16, color: "#737373" }}>frame 3043 · 1920×1080</div>
           </div>
           <div style={{ ...panel, flex: 1, padding: "22px 24px", display: "flex", flexDirection: "column", gap: 14, fontSize: 21 }}>
-            {[["#6ee7b7", "−14.0 LUFS · −1 dBTP"], ["#7dd3fc", "Layout check clean"], ["#c4b5fd", "Every line readable"], ["#fde68a", "Poster = frame 0"]].map(([c, t]) => (
+            {[["#6ee7b7", "−14 LUFS · in sync"], ["#f0abfc", "Every sound has a cause"], ["#7dd3fc", "Stop-downs before drops"], ["#fde68a", "Peak at 87 %"]].map(([c, t]) => (
               <span key={t} style={{ display: "flex", alignItems: "center", gap: 10, color: "#e5e5e5" }}>
                 <span style={{ width: 26, height: 26, borderRadius: 8, background: `${c}22`, color: c, display: "grid", placeItems: "center" }}><Check size={17} /></span>{t}
               </span>
@@ -89,11 +89,12 @@ const Banner = () => (
 
 const STEPS = [
   [ScanEye, "Discover", "reads your repo, README, UI", "#7dd3fc"],
-  [Sparkles, "Brief", "purpose, style, camera, tone", "#a78bfa"],
-  [Music2, "Sound", "measures your song's beats", "#34d399"],
-  [Clapperboard, "Build", "real UI, 3D type, motion", "#f0abfc"],
-  [Images, "Review", "stills + layout check", "#fde68a"],
-  [Gauge, "Verify", "sync · loudness · poster", "#6ee7b7"],
+  [Compass, "Direct", "audience, one idea, safe vs bold", "#a78bfa"],
+  [AudioLines, "Sound", "your song or a score; designed effects", "#34d399"],
+  [Clapperboard, "Build", "real UI, type, motion, 3D", "#f0abfc"],
+  [Gauge, "Gate", "numbers before any long render", "#fde68a"],
+  [Smartphone, "Viewer", "phone, muted, an honest score", "#fda4af"],
+  [Rocket, "Deliver", "sync · loudness · poster", "#6ee7b7"],
 ];
 const Pipeline = () => (
   <AbsoluteFill style={{ background: "#000", fontFamily: F, alignItems: "center", justifyContent: "center" }}>
@@ -101,14 +102,14 @@ const Pipeline = () => (
     <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
       {STEPS.map(([Icon, name, sub, c], i) => (
         <div key={name} style={{ display: "flex", alignItems: "center" }}>
-          <div style={{ ...panel, width: 240, height: 250, padding: "26px 24px", boxSizing: "border-box",
+          <div style={{ ...panel, width: 226, height: 262, padding: "26px 22px", boxSizing: "border-box",
             background: `radial-gradient(120% 90% at 0% 0%, ${c}22, transparent 55%), linear-gradient(180deg, #141416, #0c0c0d)` }}>
             <div style={{ fontSize: 18, color: "#737373", letterSpacing: "0.1em" }}>0{i + 1}</div>
             <span style={{ marginTop: 14, width: 58, height: 58, borderRadius: 16, background: `${c}24`, color: c, display: "grid", placeItems: "center" }}><Icon size={30} /></span>
-            <div style={{ fontFamily: F, fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 18 }}>{name}</div>
+            <div style={{ fontFamily: F, fontSize: 34, fontWeight: 600, letterSpacing: "-0.03em", marginTop: 18 }}>{name}</div>
             <div style={{ fontSize: 19, color: "#a3a3a3", marginTop: 8, lineHeight: 1.35 }}>{sub}</div>
           </div>
-          {i < STEPS.length - 1 && <div style={{ width: 44, height: 2, background: `linear-gradient(90deg, ${c}, ${STEPS[i + 1][3]})`, opacity: 0.7 }} />}
+          {i < STEPS.length - 1 && <div style={{ width: 30, height: 2, background: `linear-gradient(90deg, ${c}, ${STEPS[i + 1][3]})`, opacity: 0.7 }} />}
         </div>
       ))}
     </div>

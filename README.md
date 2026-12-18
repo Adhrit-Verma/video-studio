@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <b>Point Claude at your project. Get a launch film back.</b><br>
-  Video Studio reads your repo, asks what you want, cuts to your song's real beats,<br>
-  and checks its own work before you ever press play.
+  <b>Point Claude at your project. Get a film back: directed, scored and sound-designed.</b><br>
+  Video Studio reads your repo, decides who the film is for, cuts to your song's real beats,<br>
+  designs every sound, and watches the result the way your viewer will before you ever press play.
 </p>
 
 <p align="center">
@@ -13,11 +13,14 @@
   <img alt="Remotion" src="https://img.shields.io/badge/Remotion-React-0b84f3?style=for-the-badge">
   <img alt="Sync" src="https://img.shields.io/badge/sync-%C2%B120%20ms-34d399?style=for-the-badge">
   <img alt="Loudness" src="https://img.shields.io/badge/master-%E2%88%9214%20LUFS-a78bfa?style=for-the-badge">
+  <img alt="Sound designed" src="https://img.shields.io/badge/sound-designed%2C%20not%20looped-f0abfc?style=for-the-badge">
   <img alt="Formats" src="https://img.shields.io/badge/16%3A9%20%C2%B7%209%3A16%20%C2%B7%201%3A1%20%C2%B7%204%3A5-f5f5f7?style=for-the-badge&labelColor=111">
 </p>
 
 <p align="center">
   <a href="#watch">Watch</a> ·
+  <a href="#sound">Sound</a> ·
+  <a href="#direction">Direction</a> ·
   <a href="#gallery">Gallery</a> ·
   <a href="#just-ask">Just ask</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -33,19 +36,64 @@
 ## 🎬 Watch
 
 <p align="center">
-  <img src="docs/trailer.gif" alt="The Jimmy launch trailer: the reveal, one shot per skill, and the 'Coming soon' end card" width="100%">
+  <img src="docs/trailer.gif" alt="Jimmy &quot;Launched&quot;: a question is typed into the ask bar, Jimmy answers from what you saw on Tuesday, and the Jimmy mark resolves" width="100%">
 </p>
 
 <p align="center"><sub>
-  A 60-second launch trailer for <b>Jimmy</b>, a Windows assistant, made with this skill in one session from its codebase.<br>
-  Silent preview here; the real cut is synced to a song. Every UI is rebuilt from the product's code with invented demo data.
+  <b>"Launched"</b>: the 112-second launch film for <b>Jimmy 1.0</b>, a Windows assistant, made with this skill from its codebase.<br>
+  Silent preview here. The real cut plays the creator's song uncut, with a designed sound layer on top (<a href="#sound">how</a>).<br>
+  Every UI is rebuilt from the product's code with invented demo data.
 </sub></p>
 
 <details>
-<summary><b>See every scene</b></summary>
+<summary><b>See every chapter</b></summary>
 <br>
-<p align="center"><img src="docs/scenes.jpg" alt="Nine scenes from the trailer: hook, tease, ask, proof, timeline search, reminders, timers, hands, skills grid" width="100%"></p>
+<p align="center"><img src="docs/scenes.jpg" alt="Twelve frames from Launched: the ask bar, the answer with evidence, the Jimmy mark, cards, scrubbing the day, Private, Encrypted, Keep 30 days, feature tiles, 95 percent, how was my day, the download end card" width="100%"></p>
 </details>
+
+---
+
+<a name="sound"></a>
+
+## 🎧 Sound, designed (not decorated)
+
+<p align="center"><img src="docs/sound-plan.png" alt="Loudness of Launched v7.2 (a flat wall, peak at 17 percent) against v8 (a build, two stop-downs, peak at 87 percent), and every sound of v8 by role" width="100%"></p>
+
+The skill works the way a film sound team does, one role at a time, and its creative director signs the sound off
+before anything ships. Random effects sprinkled on cuts read as a loop; these rules are why it doesn't do that:
+
+| The rule | In practice |
+|---|---|
+| **Spot it first** | Watch the cut silent; write whose ears we're in, where it goes quiet, and the one sound we'll remember. |
+| **Real recordings first** | Engines, tyres, keys and clicks come from real recordings (with your OK to download). Synthesis is for chimes, subs, risers and drones. |
+| **The hero is a performance** | An engine or a product sound is one continuous take across the cuts: it changes perspective, it never restarts. |
+| **Effects follow the action** | Never a beat grid. A whoosh only when something passes the lens; a click where something is clicked. |
+| **Two and a half** | At most two sounds of one kind at once (Walter Murch); the third turns to mush. |
+| **Your song stays uncut** | It gets level rides and one-beat stop-downs instead of cuts, so the film still builds to a late peak. |
+| **Checked, then signed off** | `sound_plan.py` refuses sounds with no cause, loops, grids and gaps; the director scores the mix eyes-closed, muted, on a phone and on headphones. |
+
+**No song? It writes one.** `compose.py` scores an original cue to the film's exact moments (the build, the stop-down,
+the hit, the closing note) with MIDI and stems, and checks that it survives a phone speaker the way library tracks do.
+You hear the versions and pick, or pick a library track instead. `sfx_synth.py` makes hits, risers, chimes and room
+tone in the film's key, each with the exact frame it lands on.
+
+---
+
+<a name="direction"></a>
+
+## 🧭 Directed, then watched like a viewer
+
+Before a frame is built, a creative-director persona asks the questions a real one would:
+
+- **Who is it for, and where will they see it?** An audience card: the person, the platform, their moment, what they must
+  feel at second 2 and at the end, the one thing they should do, and what would make them cringe.
+- **Safe or bold?** It brings both. When being ignored is the risk (a launch in a crowded feed) it argues for bold;
+  when being misunderstood is (an apology, a pitch), clarity wins. Bold still has to fit the mood.
+- **Does the idea survive the gate?** Before any long render, `film_report.py --gate` measures the animatic (shot
+  rhythm, a quiet open, a late peak, a stop-down, light that changes) and a 10-point scorecard has to pass.
+- **Would the viewer keep watching?** `viewer_check.py` puts the finished film inside a phone's app UI, plays it through a
+  phone-speaker model, checks the hook, the frames and the ending, and the director fills in a scorecard as that
+  viewer: where they'd swipe, what they'd cringe at, whether they'd send it. Below 12 of 16, it goes back for fixes.
 
 ---
 
@@ -135,6 +183,16 @@ No templates to fill in. Talk to Claude Code from inside any project:
 </tr>
 <tr>
   <td valign="top">
+    <code>score it yourself, no library track</code><br>
+    <sub>Writes three versions of an original cue to the film's moments; you pick by ear.</sub>
+  </td>
+  <td valign="top">
+    <code>the sound feels random, fix it</code><br>
+    <sub>Rebuilds the sound plan: every sound gets a cause, the loops go, the engine plays through.</sub>
+  </td>
+</tr>
+<tr>
+  <td valign="top">
     <code>/brag</code><br>
     <sub>Quick mode: it decides style, tone and sound and tells you what it chose.</sub>
   </td>
@@ -163,8 +221,8 @@ No templates to fill in. Talk to Claude Code from inside any project:
     <td width="33%" valign="top">
       <h3>🎵 It hears the song</h3>
       Kicks, tempo and drops are <b>measured</b>, even syncopated 3‑3‑2 phonk. Your song
-      plays uncut (level rides and one-beat stop-downs, never cuts), or it writes an original
-      score to the film's exact moments. Every effect has a cause on screen.
+      plays uncut, or it writes an original score to the film's exact moments.
+      Every effect has a cause on screen.
     </td>
     <td width="33%" valign="top">
       <h3>🎥 It moves like a camera</h3>
@@ -180,13 +238,13 @@ No templates to fill in. Talk to Claude Code from inside any project:
     </td>
     <td valign="top">
       <h3>🖼️ It looks before it renders</h3>
-      Contact sheets of stills cost seconds; renders cost minutes. Every scene is
-      checked on a still first.
+      Stills at phone size cost seconds; renders cost minutes. A go/no-go gate runs
+      before anything long, and every frame is judged like a designer would.
     </td>
     <td valign="top">
-      <h3>✅ It verifies the file</h3>
-      Sync is measured on the rendered MP4, the mix is mastered, and the poster becomes
-      frame 0 so chat apps show the right thumbnail.
+      <h3>✅ It watches like a viewer</h3>
+      Sync is measured on the rendered MP4, the mix is mastered, and the film is checked
+      on a phone, muted and with sound, before it's called done.
     </td>
   </tr>
 </table>
@@ -287,7 +345,7 @@ video-studio/                 the skill
 install/                      install.ps1 (Windows) · install.sh (macOS/Linux)
 INSTALL.md                    step-by-step setup, written for Claude Code to follow
 dist/video-studio.skill       the packaged skill
-examples/jimmy-trailer/       the film above, as source
+examples/jimmy-trailer/       an earlier Jimmy trailer (60 s), as source
 docs/                         README art (rendered with the skill's own kit)
 ```
 
@@ -300,6 +358,8 @@ docs/                         README art (rendered with the skill's own kit)
   [latent-spaces/brag](https://github.com/latent-spaces/brag) (MIT, © Shunit Haviv Hakimi),
   re-implemented for this Remotion workflow.
 - Sound effects: [Kenney](https://kenney.nl/) (CC0) and Keyboard Soundpack #1 by unicae_games (CC0).
+- The sound-design method draws on Randy Thom ("Designing a Movie for Sound"), Walter Murch ("Dense Clarity, Clear
+  Density"), Apple's WWDC17 "Designing Sound", and the trailer editors and composers studied for `music-direction.md`.
 - Built with [Remotion](https://www.remotion.dev/). Rendering videos commercially may need a
   [Remotion company license](https://www.remotion.dev/license).
 
