@@ -53,24 +53,6 @@
 <p align="center"><img src="docs/jimmy-update-scenes.jpg" alt="Twelve frames from The new Jimmy (1.0.12): Is it listening?, status dock, away-only camera lens, Jimmy curtain, deadline spotted card, 8h 25m day map, Out loud voice chips, 2.8 s startup, Fixed itself, It's back heartbeat, The new Jimmy burst, and Version 1.0.12 download end card" width="100%"></p>
 </details>
 
-<br>
-
-<p align="center">
-  <img src="docs/trailer.gif" alt="Jimmy &quot;Launched&quot;: a question is typed into the ask bar, Jimmy answers from what you saw on Tuesday, and the Jimmy mark resolves" width="100%">
-</p>
-
-<p align="center"><sub>
-  <b>"Launched"</b> — the 112-second launch film for <b>Jimmy 1.0</b>, a Windows assistant, made directly from its codebase.<br>
-  Silent preview here. The real cut plays the creator's song uncut, with a designed sound layer ridden on top (<a href="#sound">how</a>).<br>
-  Every UI is rebuilt from the product's own code with invented demo data.
-</sub></p>
-
-<details>
-<summary><b>See all twelve chapters (Jimmy 1.0)</b></summary>
-<br>
-<p align="center"><img src="docs/scenes.jpg" alt="Twelve frames from Launched: ask bar, answer with evidence, Jimmy mark, cards, scrubbing the day, Private, Encrypted, Keep 30 days, feature tiles, 95 percent, how was my day, download end card" width="100%"></p>
-</details>
-
 ---
 
 <a name="viral-shorts"></a>
