@@ -38,6 +38,24 @@
 ## 🎬 Watch
 
 <p align="center">
+  <img src="docs/jimmy-update.gif" alt="The new Jimmy (1.0.12): Is it listening?, status dock, 8h 25m day map, 2.8 s startup, 0.5 MB updates, self-repair, 3D screen tunnel, and download end card" width="100%">
+</p>
+
+<p align="center"><sub>
+  <b>"The new Jimmy" (1.0.12)</b> — 61-second product update film built on an interactive dot-ripple canvas stage, locked to 146.97 BPM hits.<br>
+  Silent preview here. Real cut hits −13.9 LUFS, passes <code>viewer_check.py</code>, and flies through real Jimmy UI captures in 3D.<br>
+  61 s · 16:9 · Remotion · Canvas + CSS-3D
+</sub></p>
+
+<details>
+<summary><b>See all twelve scenes (Jimmy 1.0.12)</b></summary>
+<br>
+<p align="center"><img src="docs/jimmy-update-scenes.jpg" alt="Twelve frames from The new Jimmy (1.0.12): Is it listening?, status dock, away-only camera lens, Jimmy curtain, deadline spotted card, 8h 25m day map, Out loud voice chips, 2.8 s startup, Fixed itself, It's back heartbeat, The new Jimmy burst, and Version 1.0.12 download end card" width="100%"></p>
+</details>
+
+<br>
+
+<p align="center">
   <img src="docs/trailer.gif" alt="Jimmy &quot;Launched&quot;: a question is typed into the ask bar, Jimmy answers from what you saw on Tuesday, and the Jimmy mark resolves" width="100%">
 </p>
 
@@ -48,7 +66,7 @@
 </sub></p>
 
 <details>
-<summary><b>See all twelve chapters</b></summary>
+<summary><b>See all twelve chapters (Jimmy 1.0)</b></summary>
 <br>
 <p align="center"><img src="docs/scenes.jpg" alt="Twelve frames from Launched: ask bar, answer with evidence, Jimmy mark, cards, scrubbing the day, Private, Encrypted, Keep 30 days, feature tiles, 95 percent, how was my day, download end card" width="100%"></p>
 </details>
