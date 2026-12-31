@@ -1,6 +1,6 @@
 ---
 name: video-studio
-description: Make videos in code with Remotion (React) in any style, tone and mood - launch videos and short "brag" clips, teasers, trailers, car films, promos and ads, feature explainers, demos, changelogs, pitch videos, brand films, animated infographics, social clips for Reels, TikTok, Shorts, YouTube and LinkedIn, and personal films cut from the user's own photos and clips (birthday, anniversary, love and apology films, couple and friendship edits, memory montages, photo dumps, lyric edits, velocity edits and other trend formats). Analyzes the subject (codebase, repo, live website, docs, or footage plus the story behind it), asks for purpose, focus, style or mood, camera, tone and sound (or decides in quick mode), then builds scenes with measured beat-sync or voiceover timing, CC0 sound effects and a finished mix, and delivers 16:9, 9:16, 1:1 and 4:5 exports with a poster frame and share caption. Use whenever the user wants any video, animation, motion graphic or edit about an app, product, project, website, feature, company, event, idea or person, says "brag about this", "make a launch video" or "make a video for my girlfriend/friend/mom", wants a video synced to a song or voiceover, or wants a video re-cut, restyled, re-timed or made vertical - even if they never mention Remotion.
+description: Make videos in code with Remotion (React) in any style, tone and mood - launch videos and short "brag" clips, teasers, trailers, car films, promos and ads, feature explainers, demos, changelogs, pitch videos, brand films, animated infographics, social clips for Reels, TikTok, Shorts, YouTube and LinkedIn, and personal films cut from the user's own photos and clips (birthday, anniversary, love and apology films, couple and friendship edits, memory montages, photo dumps, lyric edits, velocity edits and other trend formats), and face-cam videos (raw webcam or phone talking footage given a DSLR look, or the person put in costume inside a story scene). Analyzes the subject (codebase, repo, live website, docs, or footage plus the story behind it), asks for purpose, focus, style or mood, camera, tone and sound (or decides in quick mode), then builds scenes with measured beat-sync or voiceover timing, CC0 sound effects and a finished mix, and delivers 16:9, 9:16, 1:1 and 4:5 exports with a poster frame and share caption. Use whenever the user wants any video, animation, motion graphic or edit about an app, product, project, website, feature, company, event, idea or person, says "brag about this", "make a launch video" or "make a video for my girlfriend/friend/mom", wants a video synced to a song or voiceover, or wants a video re-cut, restyled, re-timed or made vertical - even if they never mention Remotion.
 ---
 
 # Video studio
@@ -244,6 +244,10 @@ pass the gate → build in stages, each compared with the target frame → time 
 `scripts/blender_drive.py` has the car rig, cameras, GPU render settings and an asset inspector;
 the Sculta CLI makes quick hard-surface filler. → `references/car-films.md`
 
+## Optional: face-cam videos (webcam or phone talking footage)
+Turn a raw recording into a premium video: spoken instructions answered on screen, a DSLR look with no cut-out edge, and short story
+scenes with the person in costume inside a 3D world. User-approved. `scripts/facecam.py`, `scripts/blender_carpet.py` → `references/face-cam.md`
+
 ## Practical traps
 - Shell heredocs mangle code with quotes, `$` and backslashes: write files with the
   file tool, then run them.
@@ -280,6 +284,7 @@ the Sculta CLI makes quick hard-surface filler. → `references/car-films.md`
   with MIDI, stems and a meter), `sfx_synth.py` (made effects in the film's key, with align points),
   `sound_plan.py` (the film's sound plan: checks causes, loops, grids, continuity, density; mixes by role with perspective),
   `viewer_check.py` (the end-viewer check: phone-size sheet, phone-speaker audio, hook, frames, ending),
+  `facecam.py` (webcam clean-up, DSLR look, head tracking, T-shirt to kurta), `blender_carpet.py` (story scene: flying carpet, desert, 3D pagdi on the tracked head),
   `doctor.py` (what this machine has / lacks).
   Voice and lyrics (Python 3.10-3.12 + `requirements-voice.txt`): `transcribe.py`
   (faster-whisper word timestamps), `align.py` (forced-align known lyrics to a vocal, far
@@ -296,4 +301,5 @@ the Sculta CLI makes quick hard-surface filler. → `references/car-films.md`
   the rules per pass, the director's sound sign-off), `css-3d.md`,
   `formats.md`, `blender.md`, `car-films.md` (realistic 3D worlds, car trailers, Sculta),
   `creative-director.md` (a detailed director persona: finding the idea, treatment, character performance, the gate),
+  `face-cam.md` (webcam to premium video: DSLR look, costume scenes, design board, voice and music levels),
   `assets-and-honesty.md`.

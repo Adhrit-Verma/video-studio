@@ -204,6 +204,7 @@ Same workflow, same quality bar, completely different crafts:
 | 💌 **Personal gift films** | Birthdays, apologies, and memory films built from a story interview, the sender's own words, and curated clips logged by eye (`clip_moments.py` + `brief/shots.md`). |
 | 🎬 **Commentary reels** | Spoken opinion pieces with word-synced captions, chaptered over curated stills, closing on a single line of type. |
 | 🔁 **Template fills** | Send a reference reel; it measures the cuts and keeps the original timing and animated bands while filling the photo slots with your moments. |
+| 🎥 **Face-cam videos** | Turns a raw webcam recording into a premium film: a DSLR look with no cut-out edges, spoken instructions answered on screen, and story scenes that put you in costume inside a 3D world (`facecam.py` + `blender_carpet.py`). |
 | 🚗 **Car films & 3D worlds** | Artist-made assets vetted for scale and safety, photographed HDRIs, driving car rig (`blender_drive.py`), Sculta hard-surface filler, clay previs gate, and layered engine sound. |
 | 🧪 **Previs → Generate → Fix** | Blocks impossible shots (acting people, storms, crowds) in grey 3D first, guides paid video models only with your OK on a written cost estimate, then fixes single faults in code (no regenerating). |
 
@@ -368,6 +369,7 @@ pip install edge-tts
 | **Core** | Node 18+ · ffmpeg + ffprobe · Python 3.10+ with `numpy`, `Pillow`, `scipy` |
 | **Viral Shorts + Neural VO** *(optional)* | `three` + `playwright-core` (in `viral-video-skills/`) · `edge-tts` (Windows SAPI fallback built in) |
 | **Voice notes / lyrics** *(optional)* | Python 3.10–3.12 · `faster-whisper` · `torch` + `torchaudio` |
+| **Face-cam videos** *(optional)* | NVIDIA GPU · `torch` · `spandrel` · ComfyUI · BiRefNet and Real-ESRGAN x2 model files · `opencv-python` · `mediapipe` · Blender for story scenes |
 | **Photoreal 3D / car films** *(optional)* | Blender 4.2+ (tested 5.2 LTS) · optional Sculta CLI |
 
 Verify any machine anytime with:
@@ -419,6 +421,7 @@ video-studio/                       core skill (Remotion + Blender + sound + QA)
 │   ├── cut_video.py                cut talking-head footage using the voice timemap
 │   ├── blender_product_shot.py     photoreal device hero shots (headless Blender)
 │   ├── blender_drive.py, blender_kit.py                    car rig, cameras, asset checks
+│   ├── facecam.py, blender_carpet.py                       webcam → DSLR look, costume scenes
 │   └── doctor.py                   checks every core, voice, 3D, and viral dependency
 ├── requirements.txt                core Python deps (+ requirements-voice.txt)
 └── assets/
