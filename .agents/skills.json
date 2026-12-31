@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": ".",
+      "include_only": ["video-studio"]
+    },
+    {
+      "path": "viral-video-skills/skills"
+    }
+  ]
+}

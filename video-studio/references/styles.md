@@ -24,6 +24,12 @@ logo, UI or trade dress.
 | **Soft romantic film** | love, anniversaries, tender | `GRADES.warm`/`golden`, refined script or serif italic used sparingly, grain 0.05, motion `smooth` | slow pushes, dissolves, light leaks, close-ups, one line at a time |
 | **Pastel cute** | birthdays, friends, playful | pastel bg, rounded font, saturated accent, motion `back` | `StickerText`, doodle hearts and sparkles, freeze frames, pops |
 | **Y2K digicam** | nostalgia, friends, trips | `GRADES.digicam`, `Camcorder` overlay, mono date stamp, motion `snappy` | flash pops on cuts, date stamps, slight softness, 4:3 inner frame |
+| **8-bit pixel 3D explainer** | mechanical/science Shorts (*Engineered Within* feel) | `216×384` `NearestFilter` 5× integer upscale, Bayer 4×4 dithering, deep blueprint `#0B1021`, phase-coded emissives, mono HUD | exact cutaway kinematics, voxel particles, micro-shake on hits, 128 BPM chiptune + mechanical SFX (`viral-shorts.md`) |
+| **2D-in-3D painterly story** | relatable psychology/story Shorts (*Rick's Clips* feel) | 8 FPS line-boil 2D ink stickman (`#18181B` + white halo) inside painterly CanvasTexture 3D rooms, warm-vs-cool lighting | shadow-casting 2D billboard, dust motes, comedic `?` freezes, push-in/orbit camera, neural VO (`viral-shorts.md`) |
+| **Vox editorial documentary** | investigative explainers & conspiracy Reels (*Vox* feel) | archival cream `#F4EFE6`, charcoal `#141416`, yellow `#FFF200`, red `#D93829`, serif + condensed sans + mono metadata | paper grain, angled highlighter sweeps, SVG maps, red-string dossiers, stamp slams, marimba pulse (`viral-shorts.md`) |
+| **OpenAI launch / research preview** | AI models, developer tools, research breakthroughs (*OpenAI / ChatGPT* feel) | luminous white `#FFFFFF` / warm alabaster `#F8F8F7`, stark ink `#0A0A0A`, hairline `#E5E5E0`, single obsidian dark chapter; organic pastel mesh bloom strictly inside content; motion `expo` | "The Point" dot motif, 45%+ whitespace, locked outer frames, alabaster code cards, monumental metric stillness, felt piano + haptic clicks (`openai-launch.md`) |
+
+> For code-only Three.js / HTML-Canvas / SVG implementations of the last three styles (no Blender required), see [viral-shorts.md](./viral-shorts.md) and the bundled `../viral-video-skills/` engine.
 
 Personal films pick a **mood** first (`moods.md`); these families are how a mood looks.
 

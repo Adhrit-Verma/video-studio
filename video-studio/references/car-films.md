@@ -144,6 +144,14 @@ sculta eval --strict --critique --scene --out lamp.glb --render lamp.png lamp.sc
 - **What went wrong in R8 v1** (the user: "not good"): a route instead of an idea; 3 s of near-black as a hook; 11 single takes; four similar city nights; sound made last and synthetic;
   the overnight render started before any gate. The fix is in the order of work above, not in more samples.
 - **Cheap change that tells a story:** window light is one number in `facade(lit=...)`. Drive it by position and time and a street wakes up behind the car.
+  Built for v2 as `city.wake(front, frames)`: every emissive city material switches on once the front passes it, with a random delay per window.
+- **R8 v2 "Wake"** (Dec 2026): 6 new shots, about 2 h of rendering, plus reused v1 shots in a 27-cut edit; the gate went from 4 failed checks to 1.
+  - **Blotches that more samples don't fix are not noise.** 4x samples left the same pattern on the bonnet; haze (a volume) in front of glossy paint caused it.
+    Test by turning one thing off on one frame.
+  - **A frame sequence must keep one pixel format.** One RGB black frame among RGBA renders froze ffmpeg's filter chain at that frame. Use `-nostdin` for background encodes.
+  - **Don't restart one engine recording on every cut.** It reads as a loop. Play one continuous performance and change only distance and muffling at the cuts
+    (`references/sound-design.md`).
+  - **The hero aerial needed light, not darkness.** A street seen from above reads only if something in it is bright; wet puddles turn into black blobs from high up.
 
 ## Sources
 [1] Mr omi: Udahf4a0UwQ · [2] Jacob Nordin, spec ad breakdown: 3tVwEcc6WEE · [3] Tenfold, Cadillac: DKcgvKn1CBA; Jarryd Sinclair, Genesis (previs, foreground, combining focal lengths): pcr5lDW63rA ·

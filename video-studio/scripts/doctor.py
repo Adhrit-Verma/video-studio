@@ -102,6 +102,25 @@ def main():
     check("gpu", "NVIDIA GPU", bool(smi) and "not" not in smi.lower(), smi or "none (CPU works, slower)",
           "optional: speeds up Blender (OptiX) and Whisper", core=False)
 
+    # Viral shorts companion engine (Three.js / HTML-Canvas + edge-tts + Antigravity skills)
+    repo_root = SKILL.parent
+    check("viral", "python: edge-tts", importlib.util.find_spec("edge_tts") is not None,
+          "installed" if importlib.util.find_spec("edge_tts") else "missing",
+          "optional: pip install edge-tts (used by scripts/tts_vo.py for free neural VO)", core=False)
+    vvs_dir = repo_root / "viral-video-skills"
+    vvs_ok = (
+        (vvs_dir / "engine" / "render.mjs").exists()
+        and (vvs_dir / "node_modules" / "three").exists()
+        and (vvs_dir / "node_modules" / "playwright-core").exists()
+    )
+    check("viral", "viral-video-skills engine", vvs_ok,
+          str(vvs_dir) if vvs_ok else "missing engine or node_modules",
+          "optional: cd viral-video-skills && npm install (references/viral-shorts.md)", core=False)
+    agy_cfg = repo_root / ".agents" / "skills.json"
+    check("viral", "Antigravity skills config", agy_cfg.exists(),
+          str(agy_cfg) if agy_cfg.exists() else "missing",
+          "optional: create .agents/skills.json to auto-register video-studio + viral skills in Antigravity", core=False)
+
     print(f"Video Studio doctor · {platform.system()} {platform.release()} · skill at {SKILL}\n")
     missing_core = 0
     for part, name, ok, have, fix, core in rows:

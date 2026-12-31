@@ -1,6 +1,6 @@
 ---
 name: video-studio
-description: Make videos in code with Remotion (React) in any style, tone and mood - launch videos and short "brag" clips, teasers, trailers, car films, promos and ads, feature explainers, demos, changelogs, pitch videos, brand films, animated infographics, social clips for Reels, TikTok, Shorts, YouTube and LinkedIn, and personal films cut from the user's own photos and clips (birthday, anniversary, love and apology films, couple and friendship edits, memory montages, photo dumps, lyric edits, velocity edits and other trend formats), and face-cam videos (raw webcam or phone talking footage given a DSLR look, or the person put in costume inside a story scene). Analyzes the subject (codebase, repo, live website, docs, or footage plus the story behind it), asks for purpose, focus, style or mood, camera, tone and sound (or decides in quick mode), then builds scenes with measured beat-sync or voiceover timing, CC0 sound effects and a finished mix, and delivers 16:9, 9:16, 1:1 and 4:5 exports with a poster frame and share caption. Use whenever the user wants any video, animation, motion graphic or edit about an app, product, project, website, feature, company, event, idea or person, says "brag about this", "make a launch video" or "make a video for my girlfriend/friend/mom", wants a video synced to a song or voiceover, or wants a video re-cut, restyled, re-timed or made vertical - even if they never mention Remotion.
+description: Make videos in code with Remotion (React), Three.js/HTML-Canvas (no Blender), or Blender in any style, tone and mood - launch videos and short "brag" clips, teasers, trailers, car films, promos and ads, feature explainers, viral 3D/2D shorts (8-bit pixel 3D explainers, 2D-in-3D stickman stories, Vox documentary reels), demos, changelogs, pitch videos, brand films, animated infographics, social clips for Reels, TikTok, Shorts, YouTube and LinkedIn, and personal films cut from the user's own photos and clips (birthday, anniversary, love and apology films, couple and friendship edits, memory montages, photo dumps, lyric edits, velocity edits and other trend formats), and face-cam videos (raw webcam or phone talking footage given a DSLR look, or the person put in costume inside a story scene). Can also reverse-engineer a reference video's style into a reusable skill pack and generate free neural voiceovers (`tts_vo.py`). Analyzes the subject (codebase, repo, live website, docs, or footage plus the story behind it), asks for purpose, focus, style or mood, camera, tone and sound (or decides in quick mode), then builds scenes with measured beat-sync or voiceover timing, CC0 sound effects and a finished mix, and delivers 16:9, 9:16, 1:1 and 4:5 exports with a poster frame and share caption. Use whenever the user wants any video, animation, motion graphic or edit about an app, product, project, website, feature, company, event, idea or person, says "brag about this", "make a launch video" or "make a video for my girlfriend/friend/mom", wants a video synced to a song or voiceover, wants a viral 8-bit/2D-in-3D/Vox-style reel, or wants a video re-cut, restyled, re-timed or made vertical - even if they never mention Remotion.
 ---
 
 # Video studio
@@ -244,6 +244,22 @@ pass the gate → build in stages, each compared with the target frame → time 
 `scripts/blender_drive.py` has the car rig, cameras, GPU render settings and an asset inspector;
 the Sculta CLI makes quick hard-surface filler. → `references/car-films.md`
 
+## Optional: viral 3D & editorial shorts (Three.js / HTML-Canvas, no Blender)
+Stylized short-form formats built purely in code via `../viral-video-skills/` (headless Chromium + FFmpeg) with zero Blender overhead and three reusable Antigravity style skills auto-registered in `../.agents/skills.json`:
+- **`8bit-pixel-explainer`** — low-res 5× integer-scaled Three.js cutaways with Bayer dithering, voxel particles, retro HUD, and 128 BPM chiptune.
+- **`2d-in-3d-story`** — 8 FPS line-boil 2D ink stickman characters inside painterly CanvasTexture 3D rooms with warm/cool lighting contrast and real shadows.
+- **`vox-doc-reel`** — archival cream newsprint, animated paper grain, yellow highlighter sweeps, custom SVG maps, red-string dossiers, and rubber-stamp slams.
+Generate free neural narration + exact `timeline.json` with `scripts/tts_vo.py` (`edge-tts` + Windows SAPI fallback), then bridge finished MP4s back through `scripts/film_report.py`, `scripts/finish.py`, and `scripts/viewer_check.py --where reels`. → `references/viral-shorts.md`
+
+## Optional: previs, paid AI shots, and fixes in post
+For shots this machine can't make (acting people, storms, crowds): block the film in grey 3D, let a paid video model follow it, then fix single
+faults in code instead of regenerating. Paid generation only with the user's OK on a written cost estimate; previs and fixes are free
+and local. → `references/previs-generate-fix.md`
+
+## Optional: comeback / hype reels from a creator's own footage
+Gaming montages, "I'm back" reels, stream highlights: a user-approved formula with its own fast engine.
+`scripts/yt_scout.py` finds the moments, `scripts/beat_reel.py` cuts them on measured drums. → `references/comeback-reel.md`
+
 ## Optional: face-cam videos (webcam or phone talking footage)
 Turn a raw recording into a premium video: spoken instructions answered on screen, a DSLR look with no cut-out edge, and short story
 scenes with the person in costume inside a 3D world. User-approved. `scripts/facecam.py`, `scripts/blender_carpet.py` → `references/face-cam.md`
@@ -284,7 +300,11 @@ scenes with the person in costume inside a 3D world. User-approved. `scripts/fac
   with MIDI, stems and a meter), `sfx_synth.py` (made effects in the film's key, with align points),
   `sound_plan.py` (the film's sound plan: checks causes, loops, grids, continuity, density; mixes by role with perspective),
   `viewer_check.py` (the end-viewer check: phone-size sheet, phone-speaker audio, hook, frames, ending),
+  `tts_vo.py` (free neural narration via `edge-tts` + Windows SAPI fallback → 48 kHz WAVs + `timeline.json`),
+  `beat_reel.py` (beat-cut footage reel engine: split panels, logo windows, motion graphics, 9:16 and 16:9, no Remotion),
+  `eyes_ears.py` (reads any video's picture and sound on one timeline: study the user's own edits with it, and check yours; a creator's own style notes, when there are any, are in `references/*-style.md`),
   `facecam.py` (webcam clean-up, DSLR look, head tracking, T-shirt to kurta), `blender_carpet.py` (story scene: flying carpet, desert, 3D pagdi on the tracked head),
+  `yt_scout.py` (thumbnail sheets of a long YouTube video or stream, then grab just the seconds you need),
   `doctor.py` (what this machine has / lacks).
   Voice and lyrics (Python 3.10-3.12 + `requirements-voice.txt`): `transcribe.py`
   (faster-whisper word timestamps), `align.py` (forced-align known lyrics to a vocal, far
@@ -301,5 +321,8 @@ scenes with the person in costume inside a 3D world. User-approved. `scripts/fac
   the rules per pass, the director's sound sign-off), `css-3d.md`,
   `formats.md`, `blender.md`, `car-films.md` (realistic 3D worlds, car trailers, Sculta),
   `creative-director.md` (a detailed director persona: finding the idea, treatment, character performance, the gate),
+  `viral-shorts.md` (Three.js/HTML-Canvas viral shorts engine, 3 style packs, REAS workflow, neural VO & QA bridge),
   `face-cam.md` (webcam to premium video: DSLR look, costume scenes, design board, voice and music levels),
+  `comeback-reel.md` (hype / comeback reel from a creator's own footage: beat map, rules, 9:16 + 16:9),
   `assets-and-honesty.md`.
+- `../viral-video-skills/`: companion code-only viral shorts engine (`engine/render.mjs`, `engine/preview.mjs`, `engine/audio_utils.py`, `engine/contact_sheet.py`), 3 reusable style skills (`skills/8bit-pixel-explainer/`, `skills/2d-in-3d-story/`, `skills/vox-doc-reel/`), and 3 rendered 1080×1920 reference examples.

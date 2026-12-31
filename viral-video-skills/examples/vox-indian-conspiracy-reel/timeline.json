@@ -1,0 +1,63 @@
+{
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+8%",
+  "total_duration": 39.3881,
+  "beats": [
+    {
+      "id": "hook",
+      "text": "In 273 BCE, India's greatest emperor allegedly built a secret society to hide nine books of forbidden science.",
+      "caption": "In 273 BCE, India's greatest emperor allegedly hid <em>9 books of forbidden science.</em>",
+      "start": 0.0,
+      "speech_start": 0.3,
+      "speech_end": 6.7976,
+      "end": 7.0976,
+      "duration": 6.4976,
+      "wav_path": "out/vo/vo_hook.wav"
+    },
+    {
+      "id": "kalinga",
+      "text": "After the brutal Kalinga War, Emperor Ashoka renounced violence \u2014 and legend says he feared what advanced knowledge could do in the wrong hands.",
+      "caption": "After the brutal <em>Kalinga War</em>, legend says Ashoka feared weaponized knowledge.",
+      "start": 7.0976,
+      "speech_start": 7.2776,
+      "speech_end": 14.2911,
+      "end": 14.5911,
+      "duration": 7.0135,
+      "wav_path": "out/vo/vo_kalinga.wav"
+    },
+    {
+      "id": "books",
+      "text": "So he handpicked nine anonymous guardians. Each guarded one book \u2014 from microbiology and propaganda, to gravity and light weapons.",
+      "caption": "Nine anonymous guardians. Each protecting a book \u2014 from <em>gravity</em> to <em>light weapons.</em>",
+      "start": 14.5911,
+      "speech_start": 14.7711,
+      "speech_end": 21.8554,
+      "end": 22.2054,
+      "duration": 7.0842,
+      "wav_path": "out/vo/vo_books.wav"
+    },
+    {
+      "id": "twist",
+      "text": "There's just one catch. Historians have found zero ancient evidence they existed. The whole story traces back to a 1923 adventure novel by Talbot Mundy.",
+      "caption": "One catch: <em>zero ancient evidence.</em> It traces back to a 1923 novel.",
+      "start": 22.2054,
+      "speech_start": 22.4054,
+      "speech_end": 31.1881,
+      "end": 31.5381,
+      "duration": 8.7828,
+      "wav_path": "out/vo/vo_twist.wav"
+    },
+    {
+      "id": "verdict",
+      "text": "Real emperor. Real remorse. A fictional secret society \u2014 that became one of India's favorite conspiracies.",
+      "caption": "Real emperor. Real remorse. <em>A fictional secret society.</em>",
+      "start": 31.5381,
+      "speech_start": 31.7381,
+      "speech_end": 37.7881,
+      "end": 38.4381,
+      "duration": 6.0499,
+      "wav_path": "out/vo/vo_verdict.wav"
+    }
+  ]
+}

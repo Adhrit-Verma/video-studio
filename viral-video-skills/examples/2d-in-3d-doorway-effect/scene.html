@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>2D-in-3D Story — The Doorway Effect</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #1b1614;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    user-select: none;
+  }
+  #gl {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    display: block;
+  }
+  /* Subtle warm/cool vignette */
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(12,10,14,0.42) 100%);
+    pointer-events: none;
+  }
+  .top-pill {
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 18, 22, 0.84);
+    border: 3px solid rgba(255, 223, 145, 0.85);
+    border-radius: 999px;
+    padding: 12px 30px;
+    color: #fff6df;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    pointer-events: none;
+  }
+  .top-pill span { color: #ffd43b; }
+
+  .caption-wrap {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    bottom: 260px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .caption-pill {
+    background: rgba(16, 18, 26, 0.86);
+    border: 3px solid rgba(255, 255, 255, 0.18);
+    border-radius: 22px;
+    padding: 22px 34px;
+    color: #fffdf8;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.24;
+    text-align: center;
+    max-width: 920px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.48);
+  }
+  .caption-pill em {
+    font-style: normal;
+    color: #ffd43b;
+  }
+  #preview-ui {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: rgba(16,18,26,0.9);
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: #fff;
+    z-index: 99;
+  }
+  #preview-ui input { flex: 1; }
+</style>
+</head>
+<body>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div class="vignette"></div>
+  <div class="top-pill">PSYCHOLOGY SHORT · <span>THE DOORWAY EFFECT</span></div>
+  <div class="caption-wrap">
+    <div class="caption-pill" id="caption">Ever walk into a room... and <em>instantly forget why?</em></div>
+  </div>
+  <div id="preview-ui">
+    <button id="play-btn">PAUSE</button>
+    <input id="scrub" type="range" min="0" max="700" value="0" />
+    <span id="time-lbl">0.0s</span>
+  </div>
+
+<script type="module">
+import * as THREE from '/node_modules/three/build/three.module.js';
+
+const WIDTH = 1080;
+const HEIGHT = 1920;
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(WIDTH, HEIGHT, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#221c18');
+scene.fog = new THREE.Fog('#252026', 13, 30);
+
+const camera = new THREE.PerspectiveCamera(44, WIDTH / HEIGHT, 0.1, 60);
+
+// --- Deterministic Seeded Random ---
+function mulberry32(a) {
+  return function() {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// --- Procedural Painterly PBR CanvasTextures ---
+function makeWoodTexture(base = '#9a6439', dark = '#6d4121', light = '#b98251', seed = 1) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const rng = mulberry32(seed);
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Horizontal plank seams + painterly grain strokes
+  const plankH = 64;
+  for (let p = 0; p < 8; p++) {
+    const y0 = p * plankH;
+    ctx.fillStyle = p % 2 === 0 ? base : light;
+    ctx.globalAlpha = 0.25 + rng() * 0.25;
+    ctx.fillRect(0, y0, 512, plankH);
+
+    for (let i = 0; i < 45; i++) {
+      ctx.strokeStyle = rng() > 0.45 ? dark : light;
+      ctx.globalAlpha = 0.16 + rng() * 0.18;
+      ctx.lineWidth = 2 + rng() * 5;
+      ctx.beginPath();
+      const sy = y0 + rng() * plankH;
+      ctx.moveTo(0, sy);
+      ctx.bezierCurveTo(170, sy + (rng() - 0.5) * 14, 340, sy + (rng() - 0.5) * 14, 512, sy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#3b2210';
+    ctx.fillRect(0, y0, 512, 3);
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makePlasterTexture(base = '#e9dcc6', dab1 = '#f4ead8', dab2 = '#d4c1a5', seed = 2) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const rng = mulberry32(seed);
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 520; i++) {
+    ctx.fillStyle = rng() > 0.5 ? dab1 : dab2;
+    ctx.globalAlpha = 0.08 + rng() * 0.12;
+    const x = rng() * 512, y = rng() * 512;
+    const rx = 18 + rng() * 54, ry = 10 + rng() * 34;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((rng() - 0.5) * 0.8);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeTileTexture(colA = '#dce6ec', colB = '#7b99b0', seed = 3) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const rng = mulberry32(seed);
+  const s = 128;
+  for (let r = 0; r < 4; r++) {
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = (r + k) % 2 === 0 ? colA : colB;
+      ctx.fillRect(k * s, r * s, s, s);
+      // Painterly mottling inside each tile
+      for (let i = 0; i < 20; i++) {
+        ctx.fillStyle = rng() > 0.5 ? '#ffffff' : '#334155';
+        ctx.globalAlpha = 0.06 + rng() * 0.08;
+        ctx.beginPath();
+        ctx.ellipse(k * s + rng() * s, r * s + rng() * s, 12 + rng() * 28, 8 + rng() * 20, rng() * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(k * s + 2, r * s + 2, s - 4, s - 4);
+    }
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeRugTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#9e3b2e';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = '#e7c384';
+  ctx.lineWidth = 22;
+  ctx.strokeRect(30, 30, 452, 452);
+  ctx.strokeStyle = '#31575b';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(64, 64, 384, 384);
+  ctx.fillStyle = '#e7c384';
+  ctx.globalAlpha = 0.25;
+  for (let i = 0; i < 64; i++) {
+    ctx.fillRect(0, i * 8, 512, 2);
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// --- Lighting: Warm Study (+Z) vs Cool Kitchen (-Z) ---
+const hemi = new THREE.HemisphereLight('#d4e4f7', '#5c4028', 0.65);
+scene.add(hemi);
+
+const warmKey = new THREE.DirectionalLight('#ffd7a1', 1.55);
+warmKey.position.set(4.2, 6.2, 6.0);
+warmKey.castShadow = true;
+warmKey.shadow.mapSize.set(2048, 2048);
+warmKey.shadow.camera.near = 1;
+warmKey.shadow.camera.far = 22;
+warmKey.shadow.camera.left = -7;
+warmKey.shadow.camera.right = 7;
+warmKey.shadow.camera.top = 7;
+warmKey.shadow.camera.bottom = -7;
+warmKey.shadow.bias = -0.0008;
+scene.add(warmKey);
+
+const studyLampLight = new THREE.PointLight('#ffaa44', 3.4, 9.5);
+studyLampLight.position.set(-2.2, 2.35, 3.2);
+scene.add(studyLampLight);
+
+const kitchenLight = new THREE.PointLight('#8bc3ff', 3.1, 10.5);
+kitchenLight.position.set(0.2, 3.8, -3.5);
+scene.add(kitchenLight);
+
+const kitchenFill = new THREE.DirectionalLight('#a8d0ff', 0.7);
+kitchenFill.position.set(-4.0, 5.0, -5.5);
+scene.add(kitchenFill);
+
+// --- Build Painterly 3D World ---
+// Room A: Warm Study (z: 0 -> +7.5)
+const woodTex = makeWoodTexture();
+woodTex.repeat.set(3, 3);
+const studyFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(10, 0.2, 8.0),
+  new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 })
+);
+studyFloor.position.set(0, -0.1, 4.0);
+studyFloor.receiveShadow = true;
+scene.add(studyFloor);
+
+// Woven rug in study
+const rug = new THREE.Mesh(
+  new THREE.BoxGeometry(3.8, 0.03, 3.0),
+  new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 })
+);
+rug.position.set(0.15, 0.015, 3.4);
+rug.receiveShadow = true;
+scene.add(rug);
+
+// Study Walls (warm cream plaster)
+const warmPlaster = makePlasterTexture('#ecdcc1', '#f6ecda', '#d4be9e', 11);
+const coolPlaster = makePlasterTexture('#c5d4e2', '#d7e4ef', '#adc2d4', 22);
+
+const studyLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 8.0), new THREE.MeshStandardMaterial({ map: warmPlaster, roughness: 0.9 }));
+studyLeftWall.position.set(-4.8, 2.75, 4.0);
+studyLeftWall.receiveShadow = true;
+scene.add(studyLeftWall);
+
+const studyRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 8.0), new THREE.MeshStandardMaterial({ map: warmPlaster, roughness: 0.9 }));
+studyRightWall.position.set(4.8, 2.75, 4.0);
+studyRightWall.receiveShadow = true;
+scene.add(studyRightWall);
+
+// Study Desk + Brass Lamp + Volumetric Light Cone
+const darkWood = makeWoodTexture('#5c3921', '#3b2210', '#7a4d2c', 33);
+const desk = new THREE.Group();
+const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 1.1), new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.65 }));
+deskTop.position.y = 1.15;
+deskTop.castShadow = deskTop.receiveShadow = true;
+desk.add(deskTop);
+for (const [lx, lz] of [[-0.9, -0.42], [0.9, -0.42], [-0.9, 0.42], [0.9, 0.42]]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.15, 0.11), new THREE.MeshStandardMaterial({ map: darkWood }));
+  leg.position.set(lx, 0.575, lz);
+  leg.castShadow = true;
+  desk.add(leg);
+}
+// Brass lamp on desk
+const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 12), new THREE.MeshStandardMaterial({ color: '#c89b3c', metalness: 0.6, roughness: 0.35 }));
+lampBase.position.set(0.45, 1.26, -0.1);
+const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.72, 8), new THREE.MeshStandardMaterial({ color: '#c89b3c', metalness: 0.6, roughness: 0.35 }));
+lampStem.position.set(0.45, 1.62, -0.1);
+const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.38, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#f5b942', emissive: '#ff9d2e', emissiveIntensity: 0.55, side: THREE.DoubleSide }));
+lampShade.position.set(0.45, 1.96, -0.1);
+const lampCone = new THREE.Mesh(
+  new THREE.ConeGeometry(1.15, 1.7, 16, 1, true),
+  new THREE.MeshBasicMaterial({ color: '#ffcf70', transparent: true, opacity: 0.10, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+);
+lampCone.position.set(0.45, 1.28, -0.1);
+desk.add(lampBase, lampStem, lampShade, lampCone);
+desk.position.set(-2.65, 0, 3.25);
+desk.rotation.y = 0.28;
+scene.add(desk);
+
+// Study Bookshelf (right side)
+const shelf = new THREE.Group();
+const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.2, 0.55), new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.75 }));
+shelfFrame.position.y = 1.6;
+shelfFrame.castShadow = shelfFrame.receiveShadow = true;
+shelf.add(shelfFrame);
+const bookColors = ['#b33939', '#227093', '#cc8e35', '#218c74', '#84817a', '#706fd3', '#d1ccc0'];
+for (let row = 0; row < 4; row++) {
+  for (let b = 0; b < 7; b++) {
+    const bh = 0.42 + ((row * 7 + b) % 3) * 0.08;
+    const book = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, bh, 0.42),
+      new THREE.MeshStandardMaterial({ color: bookColors[(row * 3 + b) % bookColors.length], roughness: 0.85 })
+    );
+    book.position.set(-0.66 + b * 0.22, 0.55 + row * 0.68 + bh * 0.5 - 0.1, 0.12);
+    shelf.add(book);
+  }
+}
+shelf.position.set(2.8, 0, 2.35);
+shelf.rotation.y = -0.35;
+scene.add(shelf);
+
+// Center Dividing Wall & DOORWAY (z = 0)
+const wallMat = new THREE.MeshStandardMaterial({ map: warmPlaster, roughness: 0.9 });
+const wallLeft = new THREE.Mesh(new THREE.BoxGeometry(3.8, 5.5, 0.42), wallMat);
+wallLeft.position.set(-3.0, 2.75, 0);
+wallLeft.castShadow = wallLeft.receiveShadow = true;
+scene.add(wallLeft);
+
+const wallRight = new THREE.Mesh(new THREE.BoxGeometry(3.8, 5.5, 0.42), wallMat);
+wallRight.position.set(3.0, 2.75, 0);
+wallRight.castShadow = wallRight.receiveShadow = true;
+scene.add(wallRight);
+
+const wallTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.25, 0.42), wallMat);
+wallTop.position.set(0, 4.375, 0);
+wallTop.castShadow = wallTop.receiveShadow = true;
+scene.add(wallTop);
+
+// Bold Oak Doorframe (opening: x -1.1..1.1, y 0..3.25)
+const frameMat = new THREE.MeshStandardMaterial({ map: darkWood, roughness: 0.55 });
+const postL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.3, 0.56), frameMat);
+postL.position.set(-1.12, 1.65, 0);
+const postR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.3, 0.56), frameMat);
+postR.position.set(1.12, 1.65, 0);
+const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.24, 0.58), frameMat);
+lintel.position.set(0, 3.32, 0);
+scene.add(postL, postR, lintel);
+
+// Event Boundary Glowing Portal Shimmer Plane (pulses when stickman crosses z = 0!)
+const boundaryMat = new THREE.MeshBasicMaterial({
+  color: '#67e8f9',
+  transparent: true,
+  opacity: 0.0,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+});
+const boundaryPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 3.18), boundaryMat);
+boundaryPlane.position.set(0, 1.6, 0.02);
+scene.add(boundaryPlane);
+
+// Room B: Cool Kitchen (z: 0 -> -8)
+const kitchenFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(10, 0.2, 8.0),
+  new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.52 })
+);
+kitchenFloor.position.set(0, -0.1, -4.0);
+kitchenFloor.receiveShadow = true;
+scene.add(kitchenFloor);
+
+const kWallBack = new THREE.Mesh(new THREE.BoxGeometry(10.0, 5.5, 0.3), new THREE.MeshStandardMaterial({ map: coolPlaster, roughness: 0.9 }));
+kWallBack.position.set(0, 2.75, -7.8);
+kWallBack.receiveShadow = true;
+scene.add(kWallBack);
+
+const kWallLeft = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 8.0), new THREE.MeshStandardMaterial({ map: coolPlaster, roughness: 0.9 }));
+kWallLeft.position.set(-4.8, 2.75, -4.0);
+scene.add(kWallLeft);
+
+const kWallRight = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 8.0), new THREE.MeshStandardMaterial({ map: coolPlaster, roughness: 0.9 }));
+kWallRight.position.set(4.8, 2.75, -4.0);
+scene.add(kWallRight);
+
+// Retro Mint 3D Fridge
+const fridgeGroup = new THREE.Group();
+const fridgeMat = new THREE.MeshStandardMaterial({ color: '#7db5aa', roughness: 0.38, metalness: 0.15 });
+const fridgeBody = new THREE.Mesh(new THREE.BoxGeometry(1.55, 3.1, 1.25), fridgeMat);
+fridgeBody.position.y = 1.55;
+fridgeBody.castShadow = fridgeBody.receiveShadow = true;
+const seam = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.05, 1.28), new THREE.MeshStandardMaterial({ color: '#3b645c' }));
+seam.position.y = 2.15;
+const handleTop = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.14), new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.7, roughness: 0.25 }));
+handleTop.position.set(-0.55, 2.55, 0.68);
+const handleBot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 0.14), new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.7, roughness: 0.25 }));
+handleBot.position.set(-0.55, 1.55, 0.68);
+fridgeGroup.add(fridgeBody, seam, handleTop, handleBot);
+fridgeGroup.position.set(-2.35, 0, -5.6);
+fridgeGroup.rotation.y = 0.18;
+scene.add(fridgeGroup);
+
+// Kitchen Counter + Coffee Mug
+const counter = new THREE.Group();
+const cBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.45, 1.1), new THREE.MeshStandardMaterial({ color: '#4b657d', roughness: 0.7 }));
+cBase.position.y = 0.725;
+cBase.receiveShadow = cBase.castShadow = true;
+const cTop = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.12, 1.22), new THREE.MeshStandardMaterial({ color: '#e8eff5', roughness: 0.4 }));
+cTop.position.y = 1.5;
+const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.26, 10), new THREE.MeshStandardMaterial({ color: '#d9534f', roughness: 0.5 }));
+mug.position.set(-0.6, 1.69, 0.1);
+counter.add(cBase, cTop, mug);
+counter.position.set(1.4, 0, -6.2);
+scene.add(counter);
+
+// Kitchen Overhead Cool Pendant Lamp
+const pendant = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.4, 14), new THREE.MeshStandardMaterial({ color: '#43586e', emissive: '#78b4f0', emissiveIntensity: 0.35 }));
+pendant.position.set(0.15, 4.15, -3.5);
+scene.add(pendant);
+
+// Ambient Floating Dust Motes
+const moteCount = 90;
+const moteGeo = new THREE.BufferGeometry();
+const motePos = new Float32Array(moteCount * 3);
+const moteRng = mulberry32(99);
+for (let i = 0; i < moteCount; i++) {
+  motePos[i * 3] = (moteRng() - 0.5) * 8.0;
+  motePos[i * 3 + 1] = 0.4 + moteRng() * 3.8;
+  motePos[i * 3 + 2] = -6.0 + moteRng() * 11.5;
+}
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+const moteMat = new THREE.PointsMaterial({ color: '#ffe8b5', size: 0.065, transparent: true, opacity: 0.55, depthWrite: false });
+const motes = new THREE.Points(moteGeo, moteMat);
+scene.add(motes);
+
+// 3D Golden Thought-Shatter Particles (triggered at doorway crossing!)
+const SHATTER_N = 28;
+const shards = [];
+const shardGeo = new THREE.OctahedronGeometry(0.11, 0);
+for (let i = 0; i < SHATTER_N; i++) {
+  const sm = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ffd43b' : '#fff7ad' });
+  const m = new THREE.Mesh(shardGeo, sm);
+  m.visible = false;
+  scene.add(m);
+  const r = mulberry32(400 + i);
+  shards.push({
+    mesh: m,
+    vx: (r() - 0.5) * 3.8,
+    vy: 0.6 + r() * 3.2,
+    vz: (r() - 0.5) * 2.8,
+    rot: r() * 10,
+  });
+}
+
+// --- 2D HAND-DRAWN STICKMAN RIG (CanvasTexture + 8 FPS Line Boil!) ---
+const charCanvas = document.createElement('canvas');
+charCanvas.width = 512;
+charCanvas.height = 768;
+const cctx = charCanvas.getContext('2d');
+const charTex = new THREE.CanvasTexture(charCanvas);
+charTex.colorSpace = THREE.SRGBColorSpace;
+
+// Plane bottom edge sits EXACTLY at local y = 0 (feet planted on floor!)
+const charGeo = new THREE.PlaneGeometry(1.52, 2.28);
+charGeo.translate(0, 1.14, 0);
+
+const charMat = new THREE.MeshBasicMaterial({
+  map: charTex,
+  transparent: true,
+  alphaTest: 0.42,
+  side: THREE.DoubleSide,
+});
+const charMesh = new THREE.Mesh(charGeo, charMat);
+charMesh.castShadow = true;
+charMesh.customDepthMaterial = new THREE.MeshDepthMaterial({
+  depthPacking: THREE.RGBADepthPacking,
+  map: charTex,
+  alphaTest: 0.42,
+});
+scene.add(charMesh);
+
+function drawStickman(t, pose, walkPhase, showKeysOrb, orbAlpha, qCount) {
+  cctx.clearRect(0, 0, 512, 768);
+  const boilTick = Math.floor(t * 8);
+  const brng = mulberry32(boilTick * 77 + 13);
+  const wob = (amt = 2.6) => (brng() - 0.5) * amt * 2;
+
+  const cx = 256;
+  const bob = pose === 'walk' ? Math.abs(Math.sin(walkPhase)) * -18 : Math.sin(t * 2.8) * 5;
+  const hipY = 535 + bob;
+  const shoulderY = 355 + bob;
+  const headY = 262 + bob;
+
+  cctx.lineCap = 'round';
+  cctx.lineJoin = 'round';
+
+  const ink = (x1, y1, x2, y2, w = 17) => {
+    cctx.strokeStyle = '#18181b';
+    cctx.lineWidth = w;
+    cctx.beginPath();
+    cctx.moveTo(x1 + wob(2), y1 + wob(2));
+    cctx.quadraticCurveTo((x1 + x2) * 0.5 + wob(4), (y1 + y2) * 0.5 + wob(4), x2 + wob(2), y2 + wob(2));
+    cctx.stroke();
+  };
+
+  // Subtle white halo outline on torso/limbs so stickman ALWAYS pops against dark rooms!
+  const drawBody = (color, extraW) => {
+    cctx.strokeStyle = color;
+    const strokeSeg = (x1, y1, x2, y2, w) => {
+      cctx.lineWidth = w + extraW;
+      cctx.beginPath();
+      cctx.moveTo(x1, y1);
+      cctx.lineTo(x2, y2);
+      cctx.stroke();
+    };
+    const swing = pose === 'walk' ? Math.sin(walkPhase) * 68 : 0;
+    const lean = pose === 'walk' ? 14 : (pose === 'confused' ? -8 : 0);
+
+    // Legs
+    strokeSeg(cx, hipY, cx - 38 + swing, 742, 17);
+    strokeSeg(cx, hipY, cx + 38 - swing, 742, 17);
+    // Torso
+    strokeSeg(cx, hipY, cx + lean, shoulderY, 18);
+
+    // Arms
+    if (pose === 'walk') {
+      strokeSeg(cx + lean, shoulderY + 12, cx - 44 - swing * 0.85, shoulderY + 118, 16);
+      strokeSeg(cx + lean, shoulderY + 12, cx + 52 + swing * 0.85, shoulderY + 95, 16);
+    } else if (pose === 'point' || pose === 'aha') {
+      strokeSeg(cx + lean, shoulderY + 12, cx - 64, shoulderY + 108, 16);
+      strokeSeg(cx + lean, shoulderY + 12, cx + 92, shoulderY - 58, 16);
+    } else if (pose === 'confused') {
+      // One hand scratching head, one hand out baffled
+      strokeSeg(cx + lean, shoulderY + 12, cx - 88, shoulderY + 62, 16);
+      strokeSeg(cx + lean, shoulderY + 12, cx + 76, shoulderY - 12, 16);
+      strokeSeg(cx + 76, shoulderY - 12, cx + 56, headY - 32, 16);
+    } else {
+      strokeSeg(cx + lean, shoulderY + 12, cx - 58, shoulderY + 115, 16);
+      strokeSeg(cx + lean, shoulderY + 12, cx + 58, shoulderY + 115, 16);
+    }
+
+    // Head outline fill
+    cctx.fillStyle = color === '#18181b' ? '#fffdf8' : color;
+    cctx.lineWidth = 15 + extraW;
+    cctx.beginPath();
+    cctx.arc(cx + lean + wob(1.6), headY + wob(1.6), 72, 0, Math.PI * 2);
+    cctx.fill();
+    cctx.stroke();
+  };
+
+  // White paper sticker outline halo (keeps alpha cutout super crisp & readable)
+  drawBody('#fffdf8', 16);
+  // Core bold ink lines
+  drawBody('#18181b', 0);
+
+  // Cute signature orange scarf/collar accent for unmistakable personality
+  const lean = pose === 'walk' ? 14 : (pose === 'confused' ? -8 : 0);
+  cctx.strokeStyle = '#e85d04';
+  cctx.lineWidth = 16;
+  cctx.beginPath();
+  cctx.moveTo(cx + lean - 34, shoulderY + 2);
+  cctx.lineTo(cx + lean + 36, shoulderY + 4);
+  cctx.stroke();
+
+  // Facial Expressions
+  const hx = cx + lean;
+  const blink = Math.sin(t * 2.1) > 0.96 && pose !== 'confused';
+  cctx.fillStyle = '#18181b';
+  cctx.strokeStyle = '#18181b';
+  cctx.lineWidth = 8;
+
+  if (pose === 'confused') {
+    // Wide blank stunned eyes + tiny O mouth
+    cctx.beginPath(); cctx.arc(hx - 24, headY - 8, 12, 0, Math.PI * 2); cctx.stroke();
+    cctx.beginPath(); cctx.arc(hx + 24, headY - 8, 12, 0, Math.PI * 2); cctx.stroke();
+    cctx.beginPath(); cctx.arc(hx - 24, headY - 8, 4, 0, Math.PI * 2); cctx.fill();
+    cctx.beginPath(); cctx.arc(hx + 24, headY - 8, 4, 0, Math.PI * 2); cctx.fill();
+    // Raised confused eyebrows
+    cctx.beginPath(); cctx.moveTo(hx - 40, headY - 34); cctx.lineTo(hx - 10, headY - 28); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(hx + 10, headY - 40); cctx.lineTo(hx + 40, headY - 30); cctx.stroke();
+    // Tiny O mouth
+    cctx.beginPath(); cctx.arc(hx, headY + 28, 12, 0, Math.PI * 2); cctx.stroke();
+  } else if (pose === 'aha') {
+    // Joyful wide smile + happy eyes
+    cctx.beginPath(); cctx.arc(hx - 22, headY - 12, 9, 0, Math.PI * 2); cctx.fill();
+    cctx.beginPath(); cctx.arc(hx + 22, headY - 12, 9, 0, Math.PI * 2); cctx.fill();
+    cctx.lineWidth = 9;
+    cctx.beginPath(); cctx.arc(hx, headY + 8, 28, 0.2, Math.PI - 0.2); cctx.stroke();
+    // Rosy cheeks
+    cctx.fillStyle = 'rgba(244, 114, 102, 0.45)';
+    cctx.beginPath(); cctx.arc(hx - 40, headY + 10, 12, 0, Math.PI * 2); cctx.fill();
+    cctx.beginPath(); cctx.arc(hx + 40, headY + 10, 12, 0, Math.PI * 2); cctx.fill();
+  } else {
+    if (blink) {
+      ink(hx - 32, headY - 10, hx - 12, headY - 10, 8);
+      ink(hx + 12, headY - 10, hx + 32, headY - 10, 8);
+    } else {
+      cctx.beginPath(); cctx.arc(hx - 22, headY - 10, 8, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.arc(hx + 22, headY - 10, 8, 0, Math.PI * 2); cctx.fill();
+    }
+    cctx.lineWidth = 7;
+    cctx.beginPath();
+    cctx.arc(hx, headY + 12, 20, 0.25, Math.PI - 0.25);
+    cctx.stroke();
+  }
+
+  // Floating Golden Thought Orb: "KEYS!"
+  if (showKeysOrb && orbAlpha > 0.02) {
+    cctx.save();
+    cctx.globalAlpha = orbAlpha;
+    const ox = hx + 96;
+    const oy = headY - 108 + Math.sin(t * 4.5) * 10;
+    cctx.fillStyle = '#ffd43b';
+    cctx.strokeStyle = '#18181b';
+    cctx.lineWidth = 10;
+    cctx.beginPath();
+    cctx.arc(ox, oy, 54, 0, Math.PI * 2);
+    cctx.fill();
+    cctx.stroke();
+    // Key icon inside orb
+    cctx.strokeStyle = '#18181b';
+    cctx.lineWidth = 8;
+    cctx.beginPath(); cctx.arc(ox - 16, oy, 14, 0, Math.PI * 2); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(ox - 2, oy); cctx.lineTo(ox + 28, oy); cctx.lineTo(ox + 28, oy + 12); cctx.stroke();
+    cctx.beginPath(); cctx.moveTo(ox + 16, oy); cctx.lineTo(ox + 16, oy + 10); cctx.stroke();
+    // Crisp white pill backing so "KEYS" is 100% readable against dark wood/doorframe
+    cctx.fillStyle = '#fffdf8';
+    cctx.strokeStyle = '#18181b';
+    cctx.lineWidth = 5;
+    cctx.beginPath();
+    cctx.roundRect(ox - 46, oy - 92, 92, 30, 10);
+    cctx.fill();
+    cctx.stroke();
+    cctx.font = '900 22px "Segoe UI", Arial';
+    cctx.fillStyle = '#18181b';
+    cctx.textAlign = 'center';
+    cctx.textBaseline = 'middle';
+    cctx.fillText('KEYS', ox, oy - 77);
+    cctx.restore();
+  }
+
+  // Floating red "?" question marks when baffled in Kitchen!
+  if (qCount > 0) {
+    const qs = [
+      { dx: -95, dy: -110, rot: -0.22 },
+      { dx: 85, dy: -128, rot: 0.18 },
+      { dx: -5, dy: -162, rot: -0.05 },
+    ];
+    for (let i = 0; i < Math.min(3, qCount); i++) {
+      const q = qs[i];
+      cctx.save();
+      cctx.translate(hx + q.dx, headY + q.dy + Math.sin(t * 5 + i * 2) * 8);
+      cctx.rotate(q.rot);
+      cctx.font = '900 96px "Segoe UI", Arial';
+      cctx.textAlign = 'center';
+      cctx.textBaseline = 'middle';
+      cctx.strokeStyle = '#fffdf8';
+      cctx.lineWidth = 18;
+      cctx.strokeText('?', 0, 0);
+      cctx.fillStyle = '#ef4444';
+      cctx.fillText('?', 0, 0);
+      cctx.restore();
+    }
+  }
+
+  charTex.needsUpdate = true;
+}
+
+// --- Timeline Integration ---
+const DEFAULT_TL = {
+  total_duration: 24.0,
+  beats: [
+    { id: 'hook', start: 0.0, end: 4.2, caption: 'Ever walk into a room... and <em>instantly forget why?</em>' },
+    { id: 'setup', start: 4.2, end: 8.8, caption: 'You just hit a brain glitch: <em>the Doorway Effect.</em>' },
+    { id: 'threshold', start: 8.8, end: 14.5, caption: 'Your brain treats doorways as an <em>event boundary.</em>' },
+    { id: 'kitchen', start: 14.5, end: 18.8, caption: 'Working memory literally <em>dumps the last task.</em>' },
+    { id: 'payoff', start: 18.8, end: 24.0, caption: 'Step back through the door — your brain <em>reloads the file.</em>' },
+  ],
+};
+
+let TL = window.__TIMELINE__ || DEFAULT_TL;
+window.setTimeline = (tl) => { TL = tl; };
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function ease(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+const captionEl = document.getElementById('caption');
+
+function highlightCaption(text) {
+  const keys = ['instantly forget', 'INSTANTLY forget', 'DOORWAY EFFECT', 'EVENT BOUNDARY', 'DUMPS', 'RELOADS'];
+  let out = text;
+  for (const k of keys) {
+    if (out.includes(k)) {
+      out = out.replace(k, `<em>${k}</em>`);
+    }
+  }
+  return out;
+}
+
+window.renderFrame = (frame, totalFrames, fps = 30) => {
+  const t = frame / fps;
+  const beats = {};
+  for (const b of TL.beats) beats[b.id] = b;
+
+  // Determine current active beat for caption
+  let activeBeat = TL.beats[0];
+  for (const b of TL.beats) {
+    if (t >= b.start) activeBeat = b;
+  }
+  captionEl.innerHTML = activeBeat.caption.includes('<em>')
+    ? activeBeat.caption
+    : highlightCaption(activeBeat.caption);
+
+  const bHook = beats.hook;
+  const bSetup = beats.setup;
+  const bThresh = beats.threshold;
+  const bKitchen = beats.kitchen;
+  const bPayoff = beats.payoff;
+
+  const threshCrossT = bThresh.start + (bThresh.end - bThresh.start) * 0.32;
+  const returnStartT = bPayoff.start + 0.3;
+  const ahaT = bPayoff.start + (bPayoff.end - bPayoff.start) * 0.56;
+
+  // Character Z path & Pose
+  let cz = 3.2;
+  let cx = 0;
+  let pose = 'idle';
+  let walkPhase = t * 8.5;
+  let showOrb = false;
+  let orbAlpha = 0;
+  let qCount = 0;
+  let boundaryGlow = 0;
+  let camX = 0, camY = 2.05, camZ = 7.6, lookX = 0, lookY = 1.45, lookZ = 2.6;
+
+  if (t < bSetup.start) {
+    // Beat 1: Hook — Warm study hero intro with glowing KEYS orb (full body visible!)
+    const p = ease((t - bHook.start) / (bHook.end - bHook.start));
+    cz = 3.15;
+    pose = 'point';
+    showOrb = true;
+    orbAlpha = clamp((t - 0.3) / 0.45, 0, 1);
+    camX = lerp(0.55, -0.35, p);
+    camY = lerp(2.1, 1.95, p);
+    camZ = lerp(8.5, 7.6, p);
+    lookX = 0; lookY = 1.1; lookZ = 2.6;
+  } else if (t < bThresh.start) {
+    // Beat 2: Setup — Starts walking toward the doorway
+    const p = ease((t - bSetup.start) / (bSetup.end - bSetup.start));
+    cz = lerp(3.15, 1.25, p);
+    pose = 'walk';
+    showOrb = true;
+    orbAlpha = 1;
+    camX = lerp(-0.35, 0.72, p);
+    camY = 1.9;
+    camZ = lerp(7.6, 6.2, p);
+    lookX = 0; lookY = 1.1; lookZ = cz - 0.4;
+  } else if (t < bKitchen.start) {
+    // Beat 3: Threshold — Crosses z = 0, glowing boundary ripple & KEYS orb SHATTERS!
+    const p = (t - bThresh.start) / (bThresh.end - bThresh.start);
+    cz = lerp(1.25, -2.55, ease(p * 0.92));
+    pose = t < threshCrossT + 0.6 ? 'walk' : 'confused';
+    showOrb = t < threshCrossT;
+    orbAlpha = showOrb ? 1 : 0;
+
+    // Shimmer pulse on doorway boundary
+    const dt = t - threshCrossT;
+    if (dt >= -0.25 && dt <= 1.2) {
+      boundaryGlow = dt < 0 ? clamp((dt + 0.25) / 0.25, 0, 1) * 0.35 : Math.exp(-dt * 2.8) * 0.72;
+    }
+    camX = lerp(0.72, -0.3, ease(p));
+    camY = 1.88;
+    camZ = lerp(6.2, 2.2, ease(p));
+    lookX = 0; lookY = 1.12; lookZ = cz;
+  } else if (t < bPayoff.start) {
+    // Beat 4: Kitchen — Comedic baffled freeze framed inside doorway/kitchen (ZERO wall clipping!)
+    const p = (t - bKitchen.start) / (bKitchen.end - bKitchen.start);
+    cz = -3.15;
+    pose = 'confused';
+    qCount = t > bKitchen.start + 1.05 ? 3 : (t > bKitchen.start + 0.72 ? 2 : (t > bKitchen.start + 0.35 ? 1 : 0));
+    camX = lerp(-0.85, 0.85, ease(p));
+    camZ = lerp(-0.55, -0.75, Math.sin(p * Math.PI));
+    camY = 1.92;
+    lookX = -0.1; lookY = 1.2; lookZ = -3.8;
+  } else {
+    // Beat 5: Payoff — Steps back through doorway into Warm Study, orb reloads!
+    const pWalk = ease((t - returnStartT) / Math.max(0.6, ahaT - returnStartT));
+    cz = lerp(-3.15, 2.2, pWalk);
+    pose = t < ahaT ? 'walk' : 'aha';
+    showOrb = t >= ahaT;
+    orbAlpha = showOrb ? clamp((t - ahaT) / 0.35, 0, 1) : 0;
+    const dt = t - (returnStartT + (ahaT - returnStartT) * 0.55);
+    if (dt >= -0.2 && dt <= 0.8) {
+      boundaryGlow = 0.45 * Math.exp(-Math.abs(dt) * 4.0);
+    }
+    const pCam = ease((t - bPayoff.start) / (bPayoff.end - bPayoff.start));
+    camX = lerp(0.55, -0.15, pCam);
+    camY = lerp(1.95, 2.05, pCam);
+    camZ = lerp(4.8, 7.6, pCam);
+    lookX = 0; lookY = 1.15; lookZ = lerp(-1.4, 1.5, pCam);
+  }
+
+  // Apply doorway shimmer
+  boundaryMat.opacity = boundaryGlow;
+
+  // Update 3D shatter particles after threshold cross
+  const dtShatter = t - threshCrossT;
+  for (let i = 0; i < SHATTER_N; i++) {
+    const s = shards[i];
+    if (dtShatter >= 0 && dtShatter <= 1.35) {
+      s.mesh.visible = true;
+      s.mesh.position.set(
+        0.35 + s.vx * dtShatter,
+        1.95 + s.vy * dtShatter - 4.8 * dtShatter * dtShatter,
+        s.vz * dtShatter
+      );
+      s.mesh.rotation.set(s.rot + dtShatter * 8, s.rot + dtShatter * 6, 0);
+      const sc = Math.max(0.01, 1 - dtShatter / 1.35);
+      s.mesh.scale.setScalar(sc);
+    } else {
+      s.mesh.visible = false;
+    }
+  }
+
+  // Position stickman strictly on floor (y = 0) & billboard lightly toward camera
+  charMesh.position.set(cx, 0, cz);
+  const dxCam = camX - cx;
+  const dzCam = camZ - cz;
+  charMesh.rotation.y = Math.atan2(dxCam, dzCam);
+
+  // Subtle ambient dust drift
+  motes.rotation.y = t * 0.04;
+  motes.position.y = Math.sin(t * 0.7) * 0.14;
+
+  // Redraw 2D hand-drawn canvas with 8 FPS line-boil
+  drawStickman(t, pose, walkPhase, showOrb, orbAlpha, qCount);
+
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(lookX, lookY, lookZ);
+  renderer.render(scene, camera);
+};
+
+// Initial frame & readiness flag
+window.renderFrame(0, 720, 30);
+window.__SCENE_READY__ = true;
+
+if (!window.__HEADLESS_RENDER__) {
+  const ui = document.getElementById('preview-ui');
+  const scrub = document.getElementById('scrub');
+  const btn = document.getElementById('play-btn');
+  const lbl = document.getElementById('time-lbl');
+  ui.style.display = 'flex';
+  const total = Math.ceil(TL.total_duration * 30);
+  scrub.max = String(total - 1);
+  let playing = true, f = 0;
+  btn.onclick = () => { playing = !playing; btn.textContent = playing ? 'PAUSE' : 'PLAY'; };
+  scrub.oninput = () => { f = Number(scrub.value); playing = false; btn.textContent = 'PLAY'; window.renderFrame(f, total, 30); lbl.textContent = `${(f/30).toFixed(1)}s`; };
+  const tick = () => {
+    if (playing) {
+      f = (f + 1) % total;
+      scrub.value = String(f);
+      lbl.textContent = `${(f/30).toFixed(1)}s`;
+      window.renderFrame(f, total, 30);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

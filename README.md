@@ -393,11 +393,12 @@ python video-studio/scripts/doctor.py
 ```text
 video-studio/                       core skill (Remotion + Blender + sound + QA)
 ├── SKILL.md                        end-to-end workflow (discover → brief → … → deliver)
-├── references/                     21 craft guides: styles, camera, tones, moods, editing,
+├── references/                     24 craft guides: styles, camera, tones, moods, editing,
 │                                   personal films, trends, techniques, sound, sound-design,
 │                                   music-direction, creative-director, car-films, blender,
-│                                   viral-shorts, previs-generate-fix, formats, honesty
-├── scripts/                        31 Python helpers:
+│                                   viral-shorts, previs-generate-fix, face-cam,
+│                                   comeback-reel, openai-launch, formats, honesty
+├── scripts/                        36 Python helpers:
 │   ├── discover.py                 scan a repo or website into a product brief
 │   ├── analyze_music.py            measure tempo + phase from kicks (any pattern)
 │   ├── edit_song.py                map song structure, score joins, build clean edits
@@ -421,6 +422,7 @@ video-studio/                       core skill (Remotion + Blender + sound + QA)
 │   ├── cut_video.py                cut talking-head footage using the voice timemap
 │   ├── blender_product_shot.py     photoreal device hero shots (headless Blender)
 │   ├── blender_drive.py, blender_kit.py                    car rig, cameras, asset checks
+│   ├── beat_reel.py, yt_scout.py, eyes_ears.py             beat-cut reels, footage finder, edit reader
 │   ├── facecam.py, blender_carpet.py                       webcam → DSLR look, costume scenes
 │   └── doctor.py                   checks every core, voice, 3D, and viral dependency
 ├── requirements.txt                core Python deps (+ requirements-voice.txt)

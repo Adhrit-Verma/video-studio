@@ -1,0 +1,17 @@
+{
+  "name": "viral-video-skills",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable Antigravity video style skills (8-bit Pixel 3D Explainer, 2D-in-3D Story, Vox Documentary Reel) with a code-only Three.js/Canvas/SVG + Playwright + FFmpeg rendering engine.",
+  "scripts": {
+    "preview": "node engine/preview.mjs",
+    "render:8bit": "node engine/render.mjs --scene examples/8bit-bike-engine/scene.html --audio examples/8bit-bike-engine/out/audio.wav --out examples/8bit-bike-engine/out/bike_engine_8bit.mp4 --stills examples/8bit-bike-engine/out/stills",
+    "render:2d3d": "node engine/render.mjs --scene examples/2d-in-3d-doorway-effect/scene.html --audio examples/2d-in-3d-doorway-effect/out/audio.wav --timeline examples/2d-in-3d-doorway-effect/timeline.json --out examples/2d-in-3d-doorway-effect/out/doorway_effect_2d_in_3d.mp4 --stills examples/2d-in-3d-doorway-effect/out/stills",
+    "render:vox": "node engine/render.mjs --scene examples/vox-indian-conspiracy-reel/scene.html --audio examples/vox-indian-conspiracy-reel/out/audio.wav --timeline examples/vox-indian-conspiracy-reel/timeline.json --out examples/vox-indian-conspiracy-reel/out/nine_unknown_men_vox_reel.mp4 --stills examples/vox-indian-conspiracy-reel/out/stills"
+  },
+  "dependencies": {
+    "playwright-core": "^1.51.1",
+    "three": "^0.174.0"
+  }
+}

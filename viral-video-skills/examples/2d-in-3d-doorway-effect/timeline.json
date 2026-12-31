@@ -1,0 +1,63 @@
+{
+  "engine": "edge-tts",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "total_duration": 24.0855,
+  "beats": [
+    {
+      "id": "hook",
+      "text": "Ever walk into a room... and instantly forget why you went in there?",
+      "caption": "Ever walk into a room... and INSTANTLY forget why?",
+      "start": 0.0,
+      "speech_start": 0.35,
+      "speech_end": 3.1637,
+      "end": 3.5137,
+      "duration": 2.8137,
+      "wav_path": "out/vo/vo_hook.wav"
+    },
+    {
+      "id": "setup",
+      "text": "You aren't losing your mind. You just hit a brain glitch called the Doorway Effect.",
+      "caption": "You just hit a brain glitch: THE DOORWAY EFFECT.",
+      "start": 3.5137,
+      "speech_start": 3.6637,
+      "speech_end": 7.4071,
+      "end": 7.7071,
+      "duration": 3.7435,
+      "wav_path": "out/vo/vo_setup.wav"
+    },
+    {
+      "id": "threshold",
+      "text": "When you cross a doorway, your brain treats it as an event boundary, closing the old chapter to open a new one.",
+      "caption": "Your brain marks doorways as an EVENT BOUNDARY.",
+      "start": 7.7071,
+      "speech_start": 7.9071,
+      "speech_end": 13.0911,
+      "end": 13.4411,
+      "duration": 5.1839,
+      "wav_path": "out/vo/vo_threshold.wav"
+    },
+    {
+      "id": "kitchen",
+      "text": "So your working memory literally dumps what you were holding in the last room.",
+      "caption": "Working memory literally DUMPS the last room's task.",
+      "start": 13.4411,
+      "speech_start": 13.6411,
+      "speech_end": 16.8459,
+      "end": 17.2959,
+      "duration": 3.2049,
+      "wav_path": "out/vo/vo_kitchen.wav"
+    },
+    {
+      "id": "payoff",
+      "text": "Next time it happens, just step back through the door. Half the time, your brain reloads the file.",
+      "caption": "Step back through the door \u2014 your brain RELOADS the file.",
+      "start": 17.2959,
+      "speech_start": 17.4959,
+      "speech_end": 22.4855,
+      "end": 23.1355,
+      "duration": 4.9896,
+      "wav_path": "out/vo/vo_payoff.wav"
+    }
+  ]
+}
